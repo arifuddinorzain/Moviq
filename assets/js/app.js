@@ -45,12 +45,16 @@ const App = {
         this.initWatchlistSync();
         this.initCoinSystem();
         this.initVipState();
-        await this.loadGenres();
+
+        // Start genres fetch without blocking above-the-fold hero & trending shelves
+        this.genresPromise = this.loadGenres();
 
         if (!this.isWatchPage) {
             this.initRouter();
             this.loadHeroSlider();
             this.loadHomeShelves();
+        } else {
+            await this.genresPromise;
         }
     },
 
@@ -821,7 +825,10 @@ const App = {
      * Hero Slider Engine
      */
     async loadHeroSlider() {
-        const slides = await Api.getHeroSlides();
+        const [slides] = await Promise.all([
+            Api.getHeroSlides(),
+            this.genresPromise || Promise.resolve()
+        ]);
         const skeleton = document.getElementById('heroSkeleton');
         const wrapper = document.getElementById('heroSlidesWrapper');
         const indicators = document.getElementById('heroIndicators');
@@ -842,16 +849,20 @@ const App = {
             const rating = slide.vote_average ? Number(slide.vote_average).toFixed(1) : 'N/A';
             const genreNames = (slide.genre_ids || []).slice(0, 3).map(id => this.genresMap.movie[id] || 'Cinema').filter(Boolean);
 
-            const backdropMobile = Api.getImageUrl(slide.backdrop_path, 'w780');
-            const backdropDesktop = slide.backdrop_url || Api.getImageUrl(slide.backdrop_path, 'w1280');
+            const backdropSrc = Api.isTabletOrMobile()
+                ? (slide.backdrop_mobile_url || Api.getBackdropUrl(slide.backdrop_path))
+                : (slide.backdrop_url || Api.getBackdropUrl(slide.backdrop_path));
             const backdropSrcset = Api.getBackdropSrcset(slide.backdrop_path);
+            const isFirst = index === 0;
 
             slideEl.innerHTML = `
                 <img class="hero-backdrop-img" 
-                     src="${backdropDesktop}" 
-                     ${backdropSrcset ? `srcset="${backdropSrcset}" sizes="100vw"` : ''} 
+                     ${isFirst ? `src="${backdropSrc}"` : `data-src="${backdropSrc}"`}
+                     ${backdropSrcset ? (isFirst ? `srcset="${backdropSrcset}"` : `data-srcset="${backdropSrcset}"`) : ''} 
+                     sizes="100vw"
                      alt="${slide.title || 'Movie backdrop'}" 
-                     loading="${index === 0 ? 'eager' : 'lazy'}" 
+                     loading="${isFirst ? 'eager' : 'lazy'}" 
+                     ${isFirst ? 'fetchpriority="high"' : ''}
                      decoding="async">
                 <div class="hero-overlay-gradient"></div>
                 <div class="hero-content">
@@ -944,6 +955,20 @@ const App = {
         }
     },
 
+    hydrateSlideImage(slideEl) {
+        if (!slideEl) return;
+        const img = slideEl.querySelector('.hero-backdrop-img');
+        if (!img) return;
+        if (img.dataset.srcset && !img.getAttribute('srcset')) {
+            img.setAttribute('srcset', img.dataset.srcset);
+            img.removeAttribute('data-srcset');
+        }
+        if (img.dataset.src && !img.getAttribute('src')) {
+            img.setAttribute('src', img.dataset.src);
+            img.removeAttribute('data-src');
+        }
+    },
+
     goToSlide(index) {
         if (!this.heroSlides || this.heroSlides.length === 0) return;
         this.currentSlideIndex = (index + this.heroSlides.length) % this.heroSlides.length;
@@ -951,10 +976,16 @@ const App = {
         const slides = document.querySelectorAll('.hero-slide');
         const dots = document.querySelectorAll('.hero-indicator-dot');
 
+        // Hydrate active slide image (and gently preload next slide)
+        this.hydrateSlideImage(slides[this.currentSlideIndex]);
+        const nextIndex = (this.currentSlideIndex + 1) % this.heroSlides.length;
+        this.hydrateSlideImage(slides[nextIndex]);
+
         slides.forEach((s, idx) => s.classList.toggle('active', idx === this.currentSlideIndex));
         dots.forEach((d, idx) => d.classList.toggle('active', idx === this.currentSlideIndex));
 
         this.resetHeroProgressBar();
+        this.startHeroTimer();
     },
 
     nextSlide() {
@@ -968,55 +999,84 @@ const App = {
     startHeroTimer() {
         this.pauseHeroTimer();
         const duration = 6000;
-        const step = 50;
-        let elapsed = 0;
         const progressBar = document.getElementById('heroProgressBar');
 
-        this.heroProgressInterval = setInterval(() => {
-            elapsed += step;
-            const pct = Math.min(100, (elapsed / duration) * 100);
-            if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressBar) {
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '0%';
+            void progressBar.offsetWidth;
+            progressBar.style.transition = `width ${duration}ms linear`;
+            progressBar.style.width = '100%';
+        }
 
-            if (elapsed >= duration) {
-                this.nextSlide();
-                elapsed = 0;
-            }
-        }, step);
+        this.heroTimer = setTimeout(() => {
+            this.nextSlide();
+        }, duration);
     },
 
     pauseHeroTimer() {
-        if (this.heroProgressInterval) clearInterval(this.heroProgressInterval);
+        if (this.heroTimer) {
+            clearTimeout(this.heroTimer);
+            this.heroTimer = null;
+        }
+        if (this.heroProgressInterval) {
+            clearInterval(this.heroProgressInterval);
+            this.heroProgressInterval = null;
+        }
+        const progressBar = document.getElementById('heroProgressBar');
+        if (progressBar) {
+            const computedWidth = getComputedStyle(progressBar).width;
+            progressBar.style.transition = 'none';
+            progressBar.style.width = computedWidth;
+        }
     },
 
     resetHeroProgressBar() {
         const progressBar = document.getElementById('heroProgressBar');
-        if (progressBar) progressBar.style.width = '0%';
+        if (progressBar) {
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '0%';
+        }
     },
 
     /**
-     * Load Home Rows & Shelves
+     * Load Home Rows & Shelves (eager above the fold, IntersectionObserver below the fold)
      */
     async loadHomeShelves() {
-        // Shelf 1: Trending Top 10 (Rank Numbered)
+        // Above-the-fold / primary shelves load immediately
         this.loadTrendingShelf();
-
-        // Shelf 2: Now Playing
         this.loadShelfRow('nowPlayingShelfRow', () => Api.getNowPlaying(1), 'movie');
 
-        // Shelf 3: Top Rated
-        this.loadShelfRow('topRatedShelfRow', () => Api.getTopRatedMovies(1), 'movie');
+        // Defer below-the-fold shelves until user scrolls near them
+        const deferredShelves = [
+            { id: 'topRatedShelfRow', loader: () => this.loadShelfRow('topRatedShelfRow', () => Api.getTopRatedMovies(1), 'movie') },
+            { id: 'popularTvShelfRow', loader: () => this.loadShelfRow('popularTvShelfRow', () => Api.getPopularTv(1), 'tv') },
+            { id: 'upcomingShelfRow', loader: () => this.loadShelfRow('upcomingShelfRow', () => Api.getUpcoming(1), 'movie') },
+            { id: 'koreanShelfRow', loader: () => this.loadShelfRow('koreanShelfRow', () => Api.getKoreanMovies(1), 'movie') },
+            { id: 'spotlightGrid', loader: () => this.loadSpotlightGenre(28) }
+        ];
 
-        // Shelf 4: Popular TV
-        this.loadShelfRow('popularTvShelfRow', () => Api.getPopularTv(1), 'tv');
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const item = deferredShelves.find(s => s.id === entry.target.id);
+                        if (item && !entry.target.dataset.loaded) {
+                            entry.target.dataset.loaded = 'true';
+                            item.loader();
+                        }
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '350px 0px' });
 
-        // Shelf 5: Upcoming
-        this.loadShelfRow('upcomingShelfRow', () => Api.getUpcoming(1), 'movie');
-
-        // Shelf 6: Trending Korean Movies
-        this.loadShelfRow('koreanShelfRow', () => Api.getKoreanMovies(1), 'movie');
-
-        // Genre Spotlight
-        this.loadSpotlightGenre(28); // Action by default
+            deferredShelves.forEach(s => {
+                const el = document.getElementById(s.id);
+                if (el) observer.observe(el);
+            });
+        } else {
+            deferredShelves.forEach(s => s.loader());
+        }
     },
 
     async loadTrendingShelf() {
@@ -1160,8 +1220,10 @@ const App = {
             <div class="poster-wrapper">
                 <img class="card-poster-img" 
                      src="${posterUrl}" 
-                     ${posterSrcset ? `srcset="${posterSrcset}" sizes="(max-width: 600px) 160px, (max-width: 1024px) 240px, 300px"` : ''} 
+                     ${posterSrcset ? `srcset="${posterSrcset}" sizes="(max-width: 480px) 128px, (max-width: 768px) 140px, (max-width: 1024px) 160px, 210px"` : ''} 
                      alt="${title.replace(/"/g, '&quot;')}" 
+                     width="185"
+                     height="278"
                      loading="lazy" 
                      decoding="async" 
                      onerror="this.onerror=null; this.removeAttribute('srcset'); this.src=Api.getPosterPlaceholder();">
@@ -1552,7 +1614,22 @@ const App = {
         });
     },
 
-    playLiveChannel(channel) {
+    ensureHlsLoaded() {
+        if (window.Hls) return Promise.resolve();
+        if (this._hlsLoadPromise) return this._hlsLoadPromise;
+
+        this._hlsLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js';
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = (err) => reject(err);
+            document.head.appendChild(script);
+        });
+        return this._hlsLoadPromise;
+    },
+
+    async playLiveChannel(channel) {
         if (!channel || !channel.stream_url) return;
         this.liveTvState.currentChannel = channel;
 
@@ -1619,6 +1696,16 @@ const App = {
 
         // Always route through stream proxy to guarantee CORS and SSL headers
         const streamUrl = `api.php?action=stream_proxy&url=${encodeURIComponent(channel.stream_url)}`;
+
+        // Lazy-load hls.js only when user plays a Live TV stream (and native HLS isn't used)
+        if (!video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls) {
+            try {
+                await this.ensureHlsLoaded();
+                if (!this.liveTvState.currentChannel || this.liveTvState.currentChannel.id !== channel.id) return;
+            } catch (err) {
+                console.error('Failed to load HLS library:', err);
+            }
+        }
 
         video.onplaying = () => {
             if (overlay) overlay.style.display = 'none';
@@ -1812,7 +1899,7 @@ const App = {
 
         const title = data.title || data.name || 'Untitled';
         const tagline = data.tagline ? `"${data.tagline}"` : '';
-        const backdropUrl = Api.getBackdropUrl(data.backdrop_path, 'w1280');
+        const backdropUrl = Api.getBackdropUrl(data.backdrop_path);
         const posterUrl = Api.getPosterUrl(data.poster_path);
         const releaseDate = Api.formatFullDate(data.release_date || data.first_air_date);
         const releaseYear = Api.formatYear(data.release_date || data.first_air_date);
@@ -2105,7 +2192,7 @@ const App = {
             return;
         }
 
-        const photoUrl = Api.getProfileUrl(data.profile_path, 'w500');
+        const photoUrl = Api.getProfileUrl(data.profile_path, Api.isTabletOrMobile() ? 'w185' : 'w342');
         const knownFor = data.known_for_department || 'Acting';
         const birthday = data.birthday ? Api.formatFullDate(data.birthday) : 'N/A';
         const birthplace = data.place_of_birth || 'N/A';

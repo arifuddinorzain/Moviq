@@ -68,8 +68,9 @@ try {
                         }
                         
                         $item['trailer_key'] = $trailerKey;
-                        $item['backdrop_url'] = tmdb_image($item['backdrop_path'], 'original');
-                        $item['poster_url'] = tmdb_image($item['poster_path'], 'w780');
+                        $item['backdrop_url'] = tmdb_image($item['backdrop_path'], 'w1280');
+                        $item['backdrop_mobile_url'] = tmdb_image($item['backdrop_path'], 'w780');
+                        $item['poster_url'] = tmdb_image($item['poster_path'], 'w342');
                         $slides[] = $item;
                         $count++;
                     }

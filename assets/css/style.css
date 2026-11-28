@@ -8413,10 +8413,10 @@ body.vip-active .card-play-btn i {
         grid-template-columns: 1fr;
     }
 
-    /* Mobile Image & GPU Rendering Performance Optimizations */
+    /* Mobile & Tablet GPU Rendering, Blur & Animation Optimizations */
     .movie-card {
         content-visibility: auto;
-        contain-intrinsic-size: 160px 240px;
+        contain-intrinsic-size: 140px 240px;
     }
 
     .card-poster-img,
@@ -8431,5 +8431,91 @@ body.vip-active .card-play-btn i {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
         background: rgba(8, 12, 20, 0.94);
+    }
+}
+
+@media (max-width: 1024px) {
+    /* 1. Eliminate heavy 120px full-screen ambient blur & infinite glow animation on mobile/tablet GPUs */
+    .ambient-glow {
+        filter: none;
+        animation: none;
+        opacity: 0.22;
+    }
+
+    .glow-3,
+    .footer-ambient-glow {
+        display: none;
+    }
+
+    /* 2. Disable expensive real-time backdrop-filter blurs on sticky/scrolling UI */
+    .site-header,
+    .search-autocomplete-dropdown,
+    .hero-nav-btn,
+    .btn-secondary,
+    .shelf-nav-btn,
+    .genre-ribbon-nav-btn,
+    .card-rating-badge,
+    .card-type-badge,
+    .card-bookmark-btn,
+    .toast,
+    .livetv-tabs-nav-btn,
+    .livetv-live-tag,
+    .livetv-res-tag {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .site-header {
+        background: rgba(6, 8, 13, 0.96);
+    }
+
+    .card-rating-badge,
+    .card-type-badge,
+    .card-bookmark-btn {
+        background: rgba(8, 12, 20, 0.92);
+    }
+
+    /* 3. Pause continuous idle animations on mobile/tablet to save battery & frame budget */
+    .coin-badge-btn,
+    .coin-icon,
+    .coin-pulse-dot,
+    .vip-crown-badge,
+    body.vip-active .hero-progress-bar,
+    body.vip-active .brand-logo .logo-icon-box,
+    body.vip-active .coin-badge-btn {
+        animation: none !important;
+    }
+
+    /* 4. Lightweight opacity-only hero transitions (avoids scaling full-screen images on GPU) */
+    .hero-slide {
+        transform: none;
+        transition: opacity 0.45s ease;
+    }
+
+    .hero-slide.active {
+        transform: none;
+    }
+
+    /* 5. Lightweight skeleton pulse instead of continuous background-position repaint shimmer */
+    .movie-card-skeleton,
+    .hero-skeleton {
+        background: #101726;
+        animation: skeletonPulse 1.6s ease-in-out infinite alternate;
+    }
+
+    /* 6. Defer offscreen shelf layout & paint until scrolled near viewport */
+    .shelf-section,
+    .genre-spotlight-section {
+        content-visibility: auto;
+        contain-intrinsic-size: 1px 360px;
+    }
+}
+
+@keyframes skeletonPulse {
+    from {
+        opacity: 0.55;
+    }
+    to {
+        opacity: 0.95;
     }
 }

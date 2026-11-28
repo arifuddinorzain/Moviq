@@ -154,10 +154,14 @@ const Api = {
     },
 
     /**
-     * Check if client viewport is mobile
+     * Check if client viewport is mobile or tablet
      */
     isMobile() {
         return typeof window !== 'undefined' && window.innerWidth <= 768;
+    },
+
+    isTabletOrMobile() {
+        return typeof window !== 'undefined' && window.innerWidth <= 1024;
     },
 
     /**
@@ -169,37 +173,48 @@ const Api = {
     },
 
     /**
-     * Get responsive poster image URL tailored for device screen size
+     * Get responsive poster image URL tailored for device screen size.
+     * Mobile cards are 116-138px wide (w185); tablets are 145-160px wide (w342).
      */
     getPosterUrl(path, size = null) {
         if (!path) return this.getPosterPlaceholder();
-        const targetSize = size || (this.isMobile() ? 'w342' : 'w500');
+        const targetSize = size || (this.isMobile() ? 'w185' : (this.isTabletOrMobile() ? 'w342' : 'w500'));
         return `${TMDB_IMG_URL}/${targetSize}${path}`;
     },
 
     /**
-     * Get responsive backdrop URL (avoids multi-megabyte 'original' downloads on mobile)
+     * Get responsive backdrop URL (avoids multi-megabyte 'original' downloads)
      */
     getBackdropUrl(path, size = null) {
         if (!path) return '';
-        const targetSize = size || (this.isMobile() ? 'w780' : 'w1280');
+        const targetSize = size || (this.isTabletOrMobile() ? 'w780' : 'w1280');
         return `${TMDB_IMG_URL}/${targetSize}${path}`;
     },
 
     /**
-     * Generate responsive srcset for movie/TV posters
+     * Generate responsive srcset for movie/TV posters.
+     * Caps max candidate size on mobile/tablet so high-DPR phones don't fetch oversized posters.
      */
     getPosterSrcset(path) {
         if (!path) return '';
-        return `${TMDB_IMG_URL}/w185${path} 185w, ${TMDB_IMG_URL}/w342${path} 342w, ${TMDB_IMG_URL}/w500${path} 500w, ${TMDB_IMG_URL}/w780${path} 780w`;
+        if (this.isMobile()) {
+            return `${TMDB_IMG_URL}/w154${path} 154w, ${TMDB_IMG_URL}/w185${path} 185w, ${TMDB_IMG_URL}/w342${path} 342w`;
+        }
+        if (this.isTabletOrMobile()) {
+            return `${TMDB_IMG_URL}/w185${path} 185w, ${TMDB_IMG_URL}/w342${path} 342w`;
+        }
+        return `${TMDB_IMG_URL}/w185${path} 185w, ${TMDB_IMG_URL}/w342${path} 342w, ${TMDB_IMG_URL}/w500${path} 500w`;
     },
 
     /**
-     * Generate responsive srcset for hero backdrops
+     * Generate responsive srcset for hero backdrops (never pulls 4K 'original').
      */
     getBackdropSrcset(path) {
         if (!path) return '';
-        return `${TMDB_IMG_URL}/w780${path} 780w, ${TMDB_IMG_URL}/w1280${path} 1280w, ${TMDB_IMG_URL}/original${path} 1920w`;
+        if (this.isTabletOrMobile()) {
+            return `${TMDB_IMG_URL}/w300${path} 300w, ${TMDB_IMG_URL}/w780${path} 780w`;
+        }
+        return `${TMDB_IMG_URL}/w780${path} 780w, ${TMDB_IMG_URL}/w1280${path} 1280w`;
     },
 
     getProfileUrl(path, size = 'w185') {

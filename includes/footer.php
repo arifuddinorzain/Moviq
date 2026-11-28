@@ -75,11 +75,10 @@
     </div>
 </footer>
 
-<!-- JavaScript Bundles (with cache-busting versions) -->
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
-<script src="assets/js/api.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/api.js') ? filemtime(__DIR__ . '/../assets/js/api.js') : time(); ?>"></script>
-<script src="assets/js/watchlist.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/watchlist.js') ? filemtime(__DIR__ . '/../assets/js/watchlist.js') : time(); ?>"></script>
-<script src="assets/js/coinSystem.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/coinSystem.js') ? filemtime(__DIR__ . '/../assets/js/coinSystem.js') : time(); ?>"></script>
-<script src="assets/js/app.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/app.js') ? filemtime(__DIR__ . '/../assets/js/app.js') : time(); ?>"></script>
+<!-- JavaScript Bundles (deferred for faster mobile/tablet paint; hls.js loads on demand in Live TV) -->
+<script defer src="assets/js/api.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/api.js') ? filemtime(__DIR__ . '/../assets/js/api.js') : time(); ?>"></script>
+<script defer src="assets/js/watchlist.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/watchlist.js') ? filemtime(__DIR__ . '/../assets/js/watchlist.js') : time(); ?>"></script>
+<script defer src="assets/js/coinSystem.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/coinSystem.js') ? filemtime(__DIR__ . '/../assets/js/coinSystem.js') : time(); ?>"></script>
+<script defer src="assets/js/app.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/app.js') ? filemtime(__DIR__ . '/../assets/js/app.js') : time(); ?>"></script>
 </body>
 </html>
