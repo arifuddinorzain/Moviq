@@ -9,15 +9,21 @@
         gtag('js', new Date());
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#06080d">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#06080d">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06080d">
+    <meta name="msapplication-navbutton-color" content="#06080d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Moviq — Discover Movies, TV Shows & Official Trailers</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Moviq is your ultimate cinematic hub to discover trending movies, top-rated TV shows, watch high-definition trailers, explore genres, and manage your personal watchlist in style.">
     <meta name="keywords" content="movies, tv shows, streaming, trailers, tmdb, top rated movies, trending movies, cinema, moviq, watchlist">
     <meta name="author" content="Moviq">
-    <meta name="theme-color" content="#080b12">
 
     <!-- OpenGraph / Social Media Meta Tags -->
     <meta property="og:type" content="website">

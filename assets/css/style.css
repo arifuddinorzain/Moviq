@@ -74,13 +74,15 @@ html {
     font-size: 16px;
     scroll-behavior: smooth;
     color-scheme: dark;
-    background-color: var(--bg-dark-base);
+    background-color: #06080d;
 }
 
 body {
     font-family: var(--font-body);
-    background-color: var(--bg-dark-base);
+    background-color: #06080d;
     color: var(--text-primary);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     line-height: 1.55;
     overflow-x: hidden;
     min-height: 100vh;
@@ -1566,28 +1568,58 @@ body.drawer-open {
     flex: 0 0 200px;
     width: 200px;
     scroll-snap-align: start;
-    border-radius: var(--radius-md);
-    background: var(--bg-card);
-    border: 1px solid var(--border-card);
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(220, 240, 255, 0.05) 55%, rgba(165, 224, 255, 0.12) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
     overflow: hidden;
     cursor: pointer;
     transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
-    box-shadow: var(--shadow-card);
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 2px rgba(145, 220, 255, 0.28),
+        0 14px 34px -12px rgba(0, 0, 0, 0.82);
+}
+
+.movie-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(155, 224, 255, 0.45) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 8;
 }
 
 .movie-card:hover {
     transform: translateY(-8px) scale(1.02);
-    border-color: rgba(255, 0, 128, 0.45);
-    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.9), var(--glow-primary);
+    border-color: rgba(255, 255, 255, 0.56);
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+        inset 0 -1.5px 2px rgba(155, 225, 255, 0.42),
+        0 18px 40px -10px rgba(0, 0, 0, 0.92),
+        0 0 28px rgba(155, 224, 255, 0.22);
 }
 
 .poster-wrapper {
     position: relative;
     width: 100%;
-    padding-top: 150%;
-    /* 2:3 Aspect Ratio */
-    background: #0f172a;
+    padding-top: 162%;
+    /* Extended 2:3 artwork so bottom bleeds into Apple Liquid Glass dock */
+    background: #0b0f1a;
     overflow: hidden;
+}
+
+.poster-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 10, 18, 0) 48%, rgba(6, 10, 18, 0.36) 76%, rgba(6, 10, 18, 0.52) 100%);
+    pointer-events: none;
+    z-index: 1;
 }
 
 .card-poster-img {
@@ -1603,7 +1635,7 @@ body.drawer-open {
     transform: scale(1.08);
 }
 
-/* Card Overlays & Badges */
+/* Card Overlays & Badges (Apple Liquid Glass Pills) */
 .card-rating-badge {
     position: absolute;
     top: 10px;
@@ -1611,12 +1643,15 @@ body.drawer-open {
     display: flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
+    padding: 0.22rem 0.58rem;
     border-radius: var(--radius-pill);
-    background: rgba(8, 12, 20, 0.85);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    color: #fbbf24;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(195, 232, 255, 0.16) 100%);
+    backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 1px rgba(145, 220, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+    color: #fde047;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     font-size: 0.76rem;
     font-weight: 800;
     z-index: 3;
@@ -1626,34 +1661,40 @@ body.drawer-open {
     position: absolute;
     top: 10px;
     right: 10px;
-    padding: 0.15rem 0.45rem;
-    border-radius: var(--radius-sm);
-    background: rgba(8, 12, 20, 0.85);
-    backdrop-filter: blur(8px);
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(195, 232, 255, 0.16) 100%);
+    backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 1px rgba(145, 220, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
     font-size: 0.65rem;
     font-weight: 800;
     text-transform: uppercase;
-    color: var(--text-secondary);
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     z-index: 3;
 }
 
 /* Bookmark Watchlist Button on Card */
 .card-bookmark-btn {
     position: absolute;
-    bottom: 10px;
+    bottom: 82px;
     right: 10px;
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgba(8, 12, 20, 0.85);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.3) 0%, rgba(195, 232, 255, 0.18) 100%);
+    backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.14);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 1px rgba(145, 220, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     font-size: 0.85rem;
-    z-index: 4;
+    z-index: 6;
     opacity: 0;
     transform: scale(0.8);
     transition: all var(--transition-fast);
@@ -1682,7 +1723,7 @@ body.drawer-open {
 .card-play-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(6, 8, 13, 0.45);
+    background: rgba(6, 8, 13, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1714,28 +1755,46 @@ body.drawer-open {
     transform: scale(1);
 }
 
-/* Card Info Below Poster */
+/* Apple Liquid Glass Floating Info Card */
 .card-info {
-    padding: 0.85rem;
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    bottom: 7px;
+    z-index: 5;
+    padding: 0.68rem 0.8rem;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.30) 0%, rgba(225, 242, 255, 0.16) 52%, rgba(165, 224, 255, 0.24) 100%);
+    backdrop-filter: blur(26px) saturate(210%) brightness(1.16);
+    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.16);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+        inset 1px 0 1px rgba(255, 255, 255, 0.38),
+        inset 0 -1.5px 2px rgba(145, 220, 255, 0.42),
+        inset 0 0 18px rgba(255, 255, 255, 0.18),
+        0 10px 24px -8px rgba(0, 0, 0, 0.45);
 }
 
 .card-title {
     font-family: var(--font-heading);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.22rem;
+    text-shadow: 0 1px 6px rgba(6, 12, 24, 0.55);
 }
 
 .card-meta-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.78rem;
-    color: var(--text-muted);
+    font-size: 0.75rem;
+    color: rgba(240, 248, 255, 0.92);
+    text-shadow: 0 1px 4px rgba(6, 12, 24, 0.45);
 }
 
 /* Netflix Style Top 10 Styled Rank Shelf */
@@ -4195,14 +4254,27 @@ body.theater-mode-active .site-header:hover {
     .movie-card {
         flex: 0 0 138px;
         width: 138px;
+        border-radius: 18px;
     }
 
     .card-poster-img {
-        border-radius: var(--radius-sm);
+        border-radius: 0;
     }
 
     .card-info {
-        padding: 0.45rem 0.2rem 0 0.2rem;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        padding: 0.46rem 0.56rem;
+        border-radius: 13px;
+    }
+
+    .card-bookmark-btn {
+        bottom: 62px;
+        right: 7px;
+        width: 28px;
+        height: 28px;
+        font-size: 0.74rem;
     }
 
     .card-title {
@@ -8424,14 +8496,6 @@ body.vip-active .card-play-btn i {
         transform: translateZ(0);
         backface-visibility: hidden;
     }
-
-    /* Reduce expensive real-time blur computations on mobile chips */
-    .card-rating-badge,
-    .card-type-badge {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        background: rgba(8, 12, 20, 0.94);
-    }
 }
 
 @media (max-width: 1024px) {
@@ -8447,16 +8511,13 @@ body.vip-active .card-play-btn i {
         display: none;
     }
 
-    /* 2. Disable expensive real-time backdrop-filter blurs on sticky/scrolling UI */
+    /* 2. Disable expensive real-time backdrop-filter blurs on sticky/scrolling non-card UI */
     .site-header,
     .search-autocomplete-dropdown,
     .hero-nav-btn,
     .btn-secondary,
     .shelf-nav-btn,
     .genre-ribbon-nav-btn,
-    .card-rating-badge,
-    .card-type-badge,
-    .card-bookmark-btn,
     .toast,
     .livetv-tabs-nav-btn,
     .livetv-live-tag,
@@ -8467,12 +8528,6 @@ body.vip-active .card-play-btn i {
 
     .site-header {
         background: rgba(6, 8, 13, 0.96);
-    }
-
-    .card-rating-badge,
-    .card-type-badge,
-    .card-bookmark-btn {
-        background: rgba(8, 12, 20, 0.92);
     }
 
     /* 3. Pause continuous idle animations on mobile/tablet to save battery & frame budget */
