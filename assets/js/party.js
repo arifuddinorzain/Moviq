@@ -364,42 +364,6 @@ const WatchParty = {
             });
         }
 
-        // Host Seek Controls (-15s, +15s, Jump to MM:SS / HH:MM:SS)
-        const hostRewindBtn = document.getElementById('partyHostRewindBtn');
-        if (hostRewindBtn) {
-            hostRewindBtn.addEventListener('click', () => {
-                if (!this.room || !this.isHost()) return;
-                const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) - 15));
-                this.hostSeekTo(target);
-            });
-        }
-
-        const hostForwardBtn = document.getElementById('partyHostForwardBtn');
-        if (hostForwardBtn) {
-            hostForwardBtn.addEventListener('click', () => {
-                if (!this.room || !this.isHost()) return;
-                const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) + 15));
-                this.hostSeekTo(target);
-            });
-        }
-
-        const hostSeekForm = document.getElementById('partyHostSeekForm');
-        if (hostSeekForm) {
-            hostSeekForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!this.room || !this.isHost()) return;
-                const input = document.getElementById('partyHostSeekInput');
-                if (!input) return;
-                const sec = this.parseTimeInput(input.value);
-                if (sec === null) {
-                    if (window.App) App.showToast('Enter time like 15:30 or 1:05:00 (or seconds).', 'info');
-                    return;
-                }
-                input.value = '';
-                this.hostSeekTo(sec);
-            });
-        }
-
         const guestResyncBtn = document.getElementById('partyGuestResyncBtn');
         if (guestResyncBtn) {
             guestResyncBtn.addEventListener('click', () => {
@@ -1165,43 +1129,6 @@ const WatchParty = {
 
         this.activePlayerSignature = sig;
         frame.src = this.getEmbedUrl(this.room.media, srv, this.room.season || 1, this.room.episode || 1, startAt);
-    },
-
-    parseTimeInput(raw) {
-        const str = String(raw || '').trim();
-        if (!str) return null;
-        if (/^\d+$/.test(str)) {
-            return Math.max(0, parseInt(str, 10));
-        }
-        const parts = str.split(':').map(p => p.trim());
-        if (parts.some(p => !/^\d+$/.test(p))) return null;
-        if (parts.length === 2) {
-            return Math.max(0, parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10));
-        }
-        if (parts.length === 3) {
-            return Math.max(0, parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60 + parseInt(parts[2], 10));
-        }
-        return null;
-    },
-
-    async hostSeekTo(targetSec) {
-        if (!this.room || !this.isHost()) return;
-        const sec = Math.max(0, Math.floor(Number(targetSec) || 0));
-        this.hostCurrentTime = sec;
-
-        const badge = document.getElementById('partyHostTimeBadge');
-        if (badge) badge.textContent = this.formatClock(sec);
-
-        const srv = this.room.server || 'vidlink';
-        if (srv === 'trailer') {
-            this.sendYouTubeCommand('seekTo', [sec, true]);
-            this.sendYouTubeCommand('playVideo');
-        } else {
-            this.updateCinemaPlayer(true, sec);
-        }
-
-        await this.sendHostPlayback('playing', sec, true, true, false);
-        if (window.App) App.showToast(`Jumped to ${this.formatClock(sec)} for everyone.`, 'success');
     },
 
     formatClock(sec) {
