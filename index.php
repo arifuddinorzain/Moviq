@@ -787,9 +787,20 @@ require_once __DIR__ . '/includes/navbar.php';
                                 <span class="hud-seat-dot"></span>
                                 <span id="partyHudSeatText">View from --</span>
                             </div>
-                            <button type="button" class="cinema-hud-chat-btn" id="partyHudChatBtn" title="Party Chat">
-                                <i class="fa-solid fa-comments"></i>
-                            </button>
+                            <div class="cinema-hud-actions">
+                                <button type="button" class="cinema-hud-lights-btn" id="partyHudLightsBtn" title="Dim Theater Lights" aria-label="Toggle Theater Lights">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </button>
+                                <button type="button" class="cinema-hud-focus-btn" id="partyHudFocusBtn" title="Focus Screen / 3D Seat View" aria-label="Toggle Focus Screen">
+                                    <i class="fa-solid fa-tv"></i>
+                                </button>
+                                <button type="button" class="cinema-hud-fullscreen-btn" id="partyHudFullscreenBtn" title="Fullscreen Seat View" aria-label="Toggle Fullscreen">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                                <button type="button" class="cinema-hud-chat-btn" id="partyHudChatBtn" title="Party Chat" aria-label="Toggle Party Chat">
+                                    <i class="fa-solid fa-comments"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Three.js WebGL + CSS3D Viewport -->

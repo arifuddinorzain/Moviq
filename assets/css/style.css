@@ -9783,7 +9783,17 @@ body.vip-active .card-play-btn i {
     pointer-events: none;
 }
 
+.cinema-hud-actions {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+}
+
 .cinema-hud-back,
+.cinema-hud-lights-btn,
+.cinema-hud-focus-btn,
+.cinema-hud-fullscreen-btn,
 .cinema-hud-chat-btn {
     pointer-events: auto;
     width: 38px;
@@ -9796,17 +9806,28 @@ body.vip-active .card-play-btn i {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
 .cinema-hud-back:hover,
-.cinema-hud-chat-btn:hover {
+.cinema-hud-lights-btn:hover,
+.cinema-hud-focus-btn:hover,
+.cinema-hud-fullscreen-btn:hover,
+.cinema-hud-chat-btn:hover,
+.cinema-hud-lights-btn.active,
+.cinema-hud-focus-btn.active,
+.cinema-hud-fullscreen-btn.active,
+.cinema-hud-chat-btn.active {
     background: rgba(255, 0, 128, 0.45);
+    border-color: rgba(255, 255, 255, 0.28);
     transform: scale(1.06);
 }
 
 .cinema-hud-seat-pill {
     pointer-events: auto;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
     gap: 0.48rem;
@@ -9818,6 +9839,58 @@ body.vip-active .card-play-btn i {
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* Fullscreen Seat Angle Viewport (Native + Fallback) */
+body.cinema-seat-fullscreen-open {
+    overflow: hidden;
+}
+
+.party-cinema-workspace.cinema-fullscreen-fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100dvh;
+    background: #030305;
+    padding: 0;
+    margin: 0;
+}
+
+.party-cinema-workspace:fullscreen,
+.party-cinema-workspace:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    background: #030305;
+    padding: 0;
+    margin: 0;
+}
+
+.party-cinema-workspace.cinema-fullscreen-fallback .party-auditorium-stage.cinema3d-stage,
+.party-cinema-workspace:fullscreen .party-auditorium-stage.cinema3d-stage,
+.party-cinema-workspace:-webkit-full-screen .party-auditorium-stage.cinema3d-stage {
+    height: 100dvh;
+    height: 100%;
+    min-height: 100%;
+    border-radius: 0;
+    border: none;
+}
+
+.party-cinema-workspace.cinema-fullscreen-fallback .cinema-hud-bar,
+.party-cinema-workspace:fullscreen .cinema-hud-bar,
+.party-cinema-workspace:-webkit-full-screen .cinema-hud-bar {
+    top: max(14px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+}
+
+.party-cinema-workspace.cinema-fullscreen-fallback .cinema-bottom-hud,
+.party-cinema-workspace:fullscreen .cinema-bottom-hud,
+.party-cinema-workspace:-webkit-full-screen .cinema-bottom-hud {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
 }
 
 .hud-seat-dot {
@@ -10513,15 +10586,27 @@ body.vip-active .card-play-btn i {
         right: 10px;
     }
 
+    .cinema-hud-actions {
+        gap: 0.3rem;
+    }
+
     .cinema-hud-back,
+    .cinema-hud-lights-btn,
+    .cinema-hud-focus-btn,
+    .cinema-hud-fullscreen-btn,
     .cinema-hud-chat-btn {
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.78rem;
     }
 
     .cinema-hud-seat-pill {
-        padding: 0.34rem 0.75rem;
-        font-size: 0.75rem;
+        position: static;
+        transform: none;
+        margin-left: 0.4rem;
+        margin-right: auto;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.72rem;
     }
 
     .cinema-bottom-hud {

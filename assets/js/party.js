@@ -240,6 +240,7 @@ const WatchParty = {
 
         // Switch Seat inside Cinema (Top bar & HUD back button)
         const goBackToSeats = () => {
+            this.exitSeatFullscreen();
             this.setStage('seats');
             this.renderSeatMap();
             if (this.mySeatId) {
@@ -251,6 +252,18 @@ const WatchParty = {
         if (switchSeatBtn) switchSeatBtn.addEventListener('click', goBackToSeats);
         if (hudBackBtn) hudBackBtn.addEventListener('click', goBackToSeats);
 
+        // Fullscreen Seat Angle Toggle
+        const hudFullscreenBtn = document.getElementById('partyHudFullscreenBtn');
+        if (hudFullscreenBtn) {
+            hudFullscreenBtn.addEventListener('click', () => this.toggleSeatFullscreen());
+        }
+        if (!this._fullscreenBound) {
+            this._fullscreenBound = true;
+            const onFsChange = () => this.syncSeatFullscreenUI();
+            document.addEventListener('fullscreenchange', onFsChange);
+            document.addEventListener('webkitfullscreenchange', onFsChange);
+        }
+
         // Recenter 3D Camera on Screen
         const recenterBtn = document.getElementById('partyRecenterBtn');
         if (recenterBtn) {
@@ -259,36 +272,53 @@ const WatchParty = {
             });
         }
 
-        // Lights Off & Focus Screen
+        // Lights Off & Focus Screen (synced between topbar and cinema HUD)
         const lightsBtn = document.getElementById('partyLightsBtn');
-        if (lightsBtn) {
-            lightsBtn.addEventListener('click', () => {
-                const stage = document.getElementById('partyAuditoriumStage');
-                if (stage) {
-                    const isOff = stage.classList.toggle('lights-off');
-                    lightsBtn.classList.toggle('active', isOff);
-                    if (window.Cinema3D) Cinema3D.setLightsOff(isOff);
-                }
-            });
-        }
+        const hudLightsBtn = document.getElementById('partyHudLightsBtn');
+        const toggleTheaterLights = () => {
+            const stage = document.getElementById('partyAuditoriumStage');
+            if (!stage) return;
+            const isOff = stage.classList.toggle('lights-off');
+            if (lightsBtn) lightsBtn.classList.toggle('active', isOff);
+            if (hudLightsBtn) hudLightsBtn.classList.toggle('active', isOff);
+            if (window.Cinema3D) Cinema3D.setLightsOff(isOff);
+        };
+        if (lightsBtn) lightsBtn.addEventListener('click', toggleTheaterLights);
+        if (hudLightsBtn) hudLightsBtn.addEventListener('click', toggleTheaterLights);
+
+        const syncFocusScreenUI = (isFocus) => {
+            const expandBtn = document.getElementById('partyExpandScreenBtn');
+            const hudFocusBtn = document.getElementById('partyHudFocusBtn');
+            if (expandBtn) {
+                expandBtn.classList.toggle('active', isFocus);
+                expandBtn.innerHTML = isFocus
+                    ? '<i class="fa-solid fa-compress"></i> <span>3D Seat View</span>'
+                    : '<i class="fa-solid fa-expand"></i> <span>Focus Screen</span>';
+            }
+            if (hudFocusBtn) {
+                hudFocusBtn.classList.toggle('active', isFocus);
+                hudFocusBtn.title = isFocus ? '3D Seat View' : 'Focus Screen';
+                hudFocusBtn.innerHTML = isFocus
+                    ? '<i class="fa-solid fa-couch"></i>'
+                    : '<i class="fa-solid fa-tv"></i>';
+            }
+        };
 
         // Toggle Live Chat Drawer
         const toggleChatDrawer = (forceOpen = null) => {
             const ws = document.getElementById('partyCinemaWorkspace');
             const toggleBtn = document.getElementById('partyChatToggleBtn');
-            const expandBtn = document.getElementById('partyExpandScreenBtn');
+            const hudChatBtn = document.getElementById('partyHudChatBtn');
             if (!ws) return;
             const collapsed = forceOpen === true ? false : (forceOpen === false ? true : !ws.classList.contains('chat-collapsed'));
             ws.classList.toggle('chat-collapsed', collapsed);
             if (!collapsed && ws.classList.contains('focus-screen')) {
                 ws.classList.remove('focus-screen');
-                if (expandBtn) {
-                    expandBtn.classList.remove('active');
-                    expandBtn.innerHTML = '<i class="fa-solid fa-expand"></i> <span>Focus Screen</span>';
-                }
+                syncFocusScreenUI(false);
                 if (window.Cinema3D) Cinema3D.setFocusScreen(false, this.mySeatId);
             }
             if (toggleBtn) toggleBtn.classList.toggle('active', !collapsed);
+            if (hudChatBtn) hudChatBtn.classList.toggle('active', !collapsed);
             if (!collapsed) {
                 setTimeout(() => {
                     const chatInput = document.getElementById('partyChatInput');
@@ -306,20 +336,17 @@ const WatchParty = {
         if (hudChatBtn) hudChatBtn.addEventListener('click', () => toggleChatDrawer());
         if (chatCloseBtn) chatCloseBtn.addEventListener('click', () => toggleChatDrawer(false));
 
+        const toggleFocusScreen = () => {
+            const ws = document.getElementById('partyCinemaWorkspace');
+            if (!ws) return;
+            const isFocus = ws.classList.toggle('focus-screen');
+            syncFocusScreenUI(isFocus);
+            if (window.Cinema3D) Cinema3D.setFocusScreen(isFocus, this.mySeatId);
+        };
         const expandBtn = document.getElementById('partyExpandScreenBtn');
-        if (expandBtn) {
-            expandBtn.addEventListener('click', () => {
-                const ws = document.getElementById('partyCinemaWorkspace');
-                if (ws) {
-                    const isFocus = ws.classList.toggle('focus-screen');
-                    expandBtn.classList.toggle('active', isFocus);
-                    expandBtn.innerHTML = isFocus
-                        ? '<i class="fa-solid fa-compress"></i> <span>3D Seat View</span>'
-                        : '<i class="fa-solid fa-expand"></i> <span>Focus Screen</span>';
-                    if (window.Cinema3D) Cinema3D.setFocusScreen(isFocus, this.mySeatId);
-                }
-            });
-        }
+        const hudFocusBtn = document.getElementById('partyHudFocusBtn');
+        if (expandBtn) expandBtn.addEventListener('click', toggleFocusScreen);
+        if (hudFocusBtn) hudFocusBtn.addEventListener('click', toggleFocusScreen);
 
         // Server Switcher Pills (Host / Room Creator only)
         document.querySelectorAll('#partyServerPills .server-pill').forEach(pill => {
@@ -424,6 +451,7 @@ const WatchParty = {
      * Called by App.switchView when leaving #party
      */
     onLeavePartyView() {
+        this.exitSeatFullscreen();
         this.stopPolling();
         if (window.Cinema3D) Cinema3D.stopLoop();
         const frame = document.getElementById('partyMoviePlayerFrame');
@@ -433,7 +461,79 @@ const WatchParty = {
         }
     },
 
+    isSeatFullscreenActive() {
+        const ws = document.getElementById('partyCinemaWorkspace');
+        if (!ws) return false;
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        return fsEl === ws || ws.classList.contains('cinema-fullscreen-fallback');
+    },
+
+    syncSeatFullscreenUI() {
+        const btn = document.getElementById('partyHudFullscreenBtn');
+        const ws = document.getElementById('partyCinemaWorkspace');
+        const isActive = this.isSeatFullscreenActive();
+        if (!document.fullscreenElement && !document.webkitFullscreenElement && ws && !ws.classList.contains('cinema-fullscreen-fallback')) {
+            document.body.classList.remove('cinema-seat-fullscreen-open');
+        }
+        if (btn) {
+            btn.classList.toggle('active', isActive);
+            btn.title = isActive ? 'Exit Fullscreen' : 'Fullscreen Seat View';
+            btn.setAttribute('aria-label', isActive ? 'Exit Fullscreen' : 'Toggle Fullscreen');
+            btn.innerHTML = isActive
+                ? '<i class="fa-solid fa-compress"></i>'
+                : '<i class="fa-solid fa-expand"></i>';
+        }
+        if (window.Cinema3D) {
+            Cinema3D.handleResize();
+            setTimeout(() => Cinema3D.handleResize(), 80);
+            setTimeout(() => Cinema3D.handleResize(), 240);
+        }
+    },
+
+    async toggleSeatFullscreen() {
+        const ws = document.getElementById('partyCinemaWorkspace');
+        if (!ws) return;
+
+        if (this.isSeatFullscreenActive()) {
+            this.exitSeatFullscreen();
+            return;
+        }
+
+        const reqFs = ws.requestFullscreen || ws.webkitRequestFullscreen;
+        if (typeof reqFs === 'function') {
+            try {
+                await reqFs.call(ws);
+                this.syncSeatFullscreenUI();
+                return;
+            } catch (_) {
+                // Fall through to viewport fixed fullscreen fallback (e.g. iOS Safari)
+            }
+        }
+
+        ws.classList.add('cinema-fullscreen-fallback');
+        document.body.classList.add('cinema-seat-fullscreen-open');
+        this.syncSeatFullscreenUI();
+    },
+
+    exitSeatFullscreen() {
+        const ws = document.getElementById('partyCinemaWorkspace');
+        if (ws) ws.classList.remove('cinema-fullscreen-fallback');
+        document.body.classList.remove('cinema-seat-fullscreen-open');
+
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl && fsEl === ws) {
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+            if (typeof exitFs === 'function') {
+                Promise.resolve(exitFs.call(document)).catch(() => {});
+            }
+        }
+        this.syncSeatFullscreenUI();
+    },
+
     setStage(stage) {
+        if (stage !== 'cinema') {
+            this.exitSeatFullscreen();
+        }
         this.currentStage = stage;
         document.querySelectorAll('#partyView .party-stage').forEach(el => el.classList.remove('active'));
         const map = {
