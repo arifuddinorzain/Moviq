@@ -461,9 +461,8 @@
         </button>
 
         <div class="live-choice-header">
-            <div class="live-choice-pill">
-                <span class="live-dot-pulse"></span>
-                <span>CHOOSE LIVE EXPERIENCE</span>
+            <div class="live-choice-badges">
+                <span class="live-choice-beta-pill"><i class="fa-solid fa-flask"></i> BETA</span>
             </div>
             <h2 class="live-choice-title">How Do You Want to Watch?</h2>
             <p class="live-choice-subtitle">Stream 24/7 live TV channels or create a virtual 3D cinema room to watch movies together with friends anywhere.</p>
@@ -471,6 +470,7 @@
 
         <div class="live-choice-grid">
             <button type="button" class="live-choice-card choice-livetv" id="chooseLiveTvBtn">
+                <div class="choice-card-bg" id="choiceLiveTvBg" aria-hidden="true"></div>
                 <div class="choice-card-glow"></div>
                 <div class="choice-icon-wrap">
                     <i class="fa-solid fa-tower-broadcast"></i>
@@ -482,6 +482,7 @@
             </button>
 
             <button type="button" class="live-choice-card choice-party" id="chooseWatchPartyBtn">
+                <div class="choice-card-bg" id="choiceWatchPartyBg" aria-hidden="true"></div>
                 <div class="choice-card-glow"></div>
                 <div class="choice-icon-wrap party-icon">
                     <i class="fa-solid fa-couch"></i>

@@ -160,7 +160,7 @@
         <a href="#livetv" class="mobile-nav-item" id="mobileLiveChoiceBtn" data-nav="livetv">
             <i class="fa-solid fa-tower-broadcast"></i>
             <span>Live & Watch Party</span>
-            <span class="mobile-live-badge">2 MODES</span>
+            <span class="mobile-live-badge">BETA</span>
         </a>
         <a href="#explore" class="mobile-nav-item" data-nav="explore">
             <i class="fa-solid fa-compass"></i>

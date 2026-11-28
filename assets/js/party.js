@@ -159,6 +159,30 @@ const WatchParty = {
         overlay.classList.add('open');
         overlay.setAttribute('aria-hidden', 'false');
         document.body.classList.add('modal-open');
+        this.loadLiveChoiceWallpapers();
+    },
+
+    async loadLiveChoiceWallpapers() {
+        if (this._choiceWallpapersLoaded || !window.Api) return;
+        this._choiceWallpapersLoaded = true;
+        try {
+            const [tvData, movieData] = await Promise.all([
+                Api.getTrending('tv', 'day', 1),
+                Api.getTrending('movie', 'day', 1)
+            ]);
+            const tvPick = (tvData && tvData.results ? tvData.results : []).find(i => i && i.backdrop_path);
+            const moviePick = (movieData && movieData.results ? movieData.results : []).find(i => i && i.backdrop_path);
+            const liveBg = document.getElementById('choiceLiveTvBg');
+            const partyBg = document.getElementById('choiceWatchPartyBg');
+            if (liveBg && tvPick) {
+                liveBg.style.backgroundImage = `url('${Api.getBackdropUrl(tvPick.backdrop_path, 'w780')}')`;
+            }
+            if (partyBg && moviePick) {
+                partyBg.style.backgroundImage = `url('${Api.getBackdropUrl(moviePick.backdrop_path, 'w780')}')`;
+            }
+        } catch (_) {
+            // Keep default CSS cinema wallpaper
+        }
     },
 
     closeLiveChoiceModal() {
@@ -294,43 +318,25 @@ const WatchParty = {
             document.addEventListener('webkitfullscreenchange', onFsChange);
         }
 
-        // Recenter 3D Camera on Screen
-        const recenterBtn = document.getElementById('partyRecenterBtn');
-        if (recenterBtn) {
-            recenterBtn.addEventListener('click', () => {
-                if (window.Cinema3D) Cinema3D.recenterCamera();
-            });
-        }
-
-        // Lights Off & Focus Screen (synced between topbar and cinema HUD)
-        const lightsBtn = document.getElementById('partyLightsBtn');
+        // Lights Off & Focus Screen (HUD controls)
         const hudLightsBtn = document.getElementById('partyHudLightsBtn');
         const toggleTheaterLights = () => {
             const stage = document.getElementById('partyAuditoriumStage');
             if (!stage) return;
             const isOff = stage.classList.toggle('lights-off');
-            if (lightsBtn) lightsBtn.classList.toggle('active', isOff);
             if (hudLightsBtn) hudLightsBtn.classList.toggle('active', isOff);
             if (window.Cinema3D) Cinema3D.setLightsOff(isOff);
         };
-        if (lightsBtn) lightsBtn.addEventListener('click', toggleTheaterLights);
         if (hudLightsBtn) hudLightsBtn.addEventListener('click', toggleTheaterLights);
 
         const syncFocusScreenUI = (isFocus) => {
-            const expandBtn = document.getElementById('partyExpandScreenBtn');
             const hudFocusBtn = document.getElementById('partyHudFocusBtn');
-            if (expandBtn) {
-                expandBtn.classList.toggle('active', isFocus);
-                expandBtn.innerHTML = isFocus
-                    ? '<i class="fa-solid fa-compress"></i> <span>3D Seat View</span>'
-                    : '<i class="fa-solid fa-expand"></i> <span>Focus Screen</span>';
-            }
             if (hudFocusBtn) {
                 hudFocusBtn.classList.toggle('active', isFocus);
                 hudFocusBtn.title = isFocus ? '3D Seat View' : 'Focus Screen';
                 hudFocusBtn.innerHTML = isFocus
                     ? '<i class="fa-solid fa-couch"></i>'
-                    : '<i class="fa-solid fa-tv"></i>';
+                    : '<i class="fa-solid fa-crosshairs"></i>';
             }
         };
 
@@ -373,9 +379,7 @@ const WatchParty = {
             syncFocusScreenUI(isFocus);
             if (window.Cinema3D) Cinema3D.setFocusScreen(isFocus, this.mySeatId);
         };
-        const expandBtn = document.getElementById('partyExpandScreenBtn');
         const hudFocusBtn = document.getElementById('partyHudFocusBtn');
-        if (expandBtn) expandBtn.addEventListener('click', toggleFocusScreen);
         if (hudFocusBtn) hudFocusBtn.addEventListener('click', toggleFocusScreen);
 
         // Server Switcher Pills (Host / Room Creator only)
@@ -1131,23 +1135,15 @@ const WatchParty = {
     applyCinemaSeatPOV() {
         const g = this.getSeatGeometry(this.mySeatId);
         const stage = document.getElementById('partyAuditoriumStage');
-        const seatBadge = document.getElementById('partyMySeatBadge');
         const hudSeatText = document.getElementById('partyHudSeatText');
-        const angleBadge = document.getElementById('partyCinemaAngleBadge');
 
         if (stage) {
             stage.dataset.row = g.rowLetter;
             stage.dataset.side = g.col <= 3 ? 'left' : (g.col >= 8 ? 'right' : 'center');
         }
 
-        if (seatBadge) {
-            seatBadge.innerHTML = `<i class="fa-solid fa-couch"></i> <span>View from ${this.mySeatId}</span>`;
-        }
         if (hudSeatText) {
             hudSeatText.textContent = `View from ${this.mySeatId}`;
-        }
-        if (angleBadge) {
-            angleBadge.textContent = `${g.zoneLabel} (${g.angleText})`;
         }
 
         if (window.Cinema3D && Cinema3D.mounted) {

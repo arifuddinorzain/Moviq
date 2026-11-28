@@ -709,36 +709,23 @@ require_once __DIR__ . '/includes/navbar.php';
             <div class="party-stage" id="partyStageCinema">
                 <div class="cinema-hall-topbar">
                     <div class="cinema-topbar-left">
-                        <button type="button" class="btn btn-secondary btn-sm" id="partySwitchSeatBtn">
-                            <i class="fa-solid fa-chair"></i> <span>Switch Seat</span>
-                        </button>
-                        <div class="cinema-seat-status-pill" id="partyMySeatBadge">
-                            <i class="fa-solid fa-couch"></i> <span>View from --</span>
+                        <div class="party-code-chip compact">
+                            <span>Code:</span> <strong id="partyCinemaCode">------</strong>
                         </div>
                         <div class="cinema-title-inline">
                             <strong id="partyCinemaMovieTitle">Movie</strong>
-                            <span id="partyCinemaAngleBadge" class="angle-chip">3D Cinema POV</span>
                         </div>
                     </div>
 
                     <div class="cinema-topbar-right">
-                        <div class="party-code-chip compact">
-                            <span>Code:</span> <strong id="partyCinemaCode">------</strong>
-                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="partySwitchSeatBtn">
+                            <i class="fa-solid fa-chair"></i> <span>Switch Seat</span>
+                        </button>
                         <button type="button" class="btn btn-gradient btn-sm" id="partyCinemaCopyLinkBtn">
                             <i class="fa-solid fa-link"></i> <span>Invite Friends</span>
                         </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="partyRecenterBtn" title="Recenter View on Screen">
-                            <i class="fa-solid fa-crosshairs"></i> <span>Center</span>
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="partyLightsBtn" title="Dim Theater Lights">
-                            <i class="fa-solid fa-lightbulb"></i> <span>Lights</span>
-                        </button>
                         <button type="button" class="btn btn-secondary btn-sm" id="partyChatToggleBtn" title="Toggle Party Chat">
                             <i class="fa-solid fa-comments"></i> <span>Chat (<span id="partyChatToggleCount">1</span>)</span>
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="partyExpandScreenBtn" title="Focus Screen / 3D Seat View">
-                            <i class="fa-solid fa-expand"></i> <span>Focus Screen</span>
                         </button>
                     </div>
                 </div>
@@ -753,7 +740,9 @@ require_once __DIR__ . '/includes/navbar.php';
                         <button type="button" class="server-pill" data-server="vidsrc"><i class="fa-solid fa-film"></i> VidSrc</button>
                         <button type="button" class="server-pill" data-server="trailer"><i class="fa-brands fa-youtube"></i> Official Trailer</button>
                     </div>
+                    <span class="party-server-divider" aria-hidden="true"></span>
                     <div class="party-playback-controls" id="partyPlaybackControls">
+                        <span class="servers-label controls-label"><i class="fa-solid fa-sliders"></i> Control:</span>
                         <!-- Host Controls -->
                         <div class="host-playback-tools" id="partyHostPlaybackTools" style="display: none;">
                             <button type="button" class="btn btn-gradient btn-sm" id="partyHostPlayPauseBtn">
@@ -795,7 +784,7 @@ require_once __DIR__ . '/includes/navbar.php';
                                     <i class="fa-solid fa-lightbulb"></i>
                                 </button>
                                 <button type="button" class="cinema-hud-focus-btn" id="partyHudFocusBtn" title="Focus Screen / 3D Seat View" aria-label="Toggle Focus Screen">
-                                    <i class="fa-solid fa-tv"></i>
+                                    <i class="fa-solid fa-crosshairs"></i>
                                 </button>
                                 <button type="button" class="cinema-hud-fullscreen-btn" id="partyHudFullscreenBtn" title="Fullscreen Seat View" aria-label="Toggle Fullscreen">
                                     <i class="fa-solid fa-expand"></i>
