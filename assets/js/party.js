@@ -37,15 +37,51 @@ const WatchParty = {
         this.bindPlayerPostMessageListener();
     },
 
-    loadUserIdentity() {
+    ensureUserId() {
+        if (this.userId && typeof this.userId === 'string' && this.userId.trim() !== '') {
+            return this.userId;
+        }
         try {
             let uid = localStorage.getItem('moviq_party_uid');
-            if (!uid) {
+            if (!uid || !uid.trim()) {
                 uid = 'u_' + Math.random().toString(36).substring(2, 10);
                 localStorage.setItem('moviq_party_uid', uid);
             }
             this.userId = uid;
+        } catch (e) {
+            this.userId = 'u_' + Math.random().toString(36).substring(2, 10);
+        }
+        return this.userId;
+    },
 
+    markRoomAsOwned(code) {
+        if (!code) return;
+        const clean = String(code).toUpperCase().trim();
+        this._ownedRooms = this._ownedRooms || new Set();
+        this._ownedRooms.add(clean);
+        try {
+            const existing = JSON.parse(localStorage.getItem('moviq_party_owned_rooms') || '[]');
+            const set = new Set(Array.isArray(existing) ? existing : []);
+            set.add(clean);
+            localStorage.setItem('moviq_party_owned_rooms', JSON.stringify(Array.from(set).slice(-30)));
+        } catch (e) {}
+    },
+
+    didICreateRoom(code) {
+        if (!code) return false;
+        const clean = String(code).toUpperCase().trim();
+        if (this._ownedRooms && this._ownedRooms.has(clean)) return true;
+        try {
+            const existing = JSON.parse(localStorage.getItem('moviq_party_owned_rooms') || '[]');
+            return Array.isArray(existing) && existing.includes(clean);
+        } catch (e) {
+            return false;
+        }
+    },
+
+    loadUserIdentity() {
+        this.ensureUserId();
+        try {
             const savedName = localStorage.getItem('moviq_party_name') || '';
             this.userName = savedName;
 
@@ -60,9 +96,7 @@ const WatchParty = {
             const joinInput = document.getElementById('partyJoinNameInput');
             if (hostInput && savedName) hostInput.value = savedName;
             if (joinInput && savedName) joinInput.value = savedName;
-        } catch (e) {
-            this.userId = 'u_' + Math.random().toString(36).substring(2, 10);
-        }
+        } catch (e) {}
     },
 
     saveUserName(name) {
@@ -285,7 +319,15 @@ const WatchParty = {
                     if (window.App) App.showToast('Official YouTube trailer unavailable for this title.', 'info');
                     return;
                 }
-                const res = await Api.post('party_update_server', { code: this.room.code, userId: this.userId, server: srv });
+                const res = await Api.post('party_update_server', {
+                    code: this.room.code,
+                    userId: this.ensureUserId(),
+                    name: this.userName || 'Host',
+                    server: srv,
+                    m: this.room.media ? this.room.media.id : '',
+                    t: this.room.media ? this.room.media.type : 'movie',
+                    hostClaim: this.didICreateRoom(this.room.code) ? 1 : 0
+                });
                 if (!res || !res.success) {
                     if (window.App) App.showToast((res && res.error) || 'Failed to switch stream server.', 'info');
                     return;
@@ -516,6 +558,7 @@ const WatchParty = {
 
         const hostName = this.saveUserName(hostInput ? hostInput.value : 'Host');
         const roomName = roomInput ? roomInput.value.trim() : '';
+        const uid = this.ensureUserId();
 
         if (createBtn) {
             createBtn.disabled = true;
@@ -523,7 +566,7 @@ const WatchParty = {
         }
 
         const res = await Api.post('party_create', {
-            userId: this.userId,
+            userId: uid,
             hostName,
             roomName,
             mediaId: this.selectedMedia.id,
@@ -542,6 +585,12 @@ const WatchParty = {
             if (window.App) App.showToast((res && res.error) || 'Failed to create Watch Party room.', 'info');
             return;
         }
+
+        if (res.data.hostId) {
+            this.userId = res.data.hostId;
+            try { localStorage.setItem('moviq_party_uid', this.userId); } catch (e) {}
+        }
+        this.markRoomAsOwned(res.data.code);
 
         this.enterRoomSeatSelection(res.data);
         if (window.App) App.showToast(`Room ${res.data.code} created! Pick your cinema seat.`, 'success');
@@ -568,7 +617,12 @@ const WatchParty = {
             this.saveUserName(fallbackName);
         }
 
-        const params = { code, userId: this.userId };
+        const params = {
+            code,
+            userId: this.ensureUserId(),
+            name: this.userName || 'Guest',
+            hostClaim: this.didICreateRoom(code) ? 1 : 0
+        };
         if (fallbackMovieId) {
             params.m = fallbackMovieId;
             params.t = fallbackType;
@@ -877,9 +931,12 @@ const WatchParty = {
         const res = await Api.post('party_seat', {
             code: this.room.code,
             seatId: this.pendingSeatId,
-            userId: this.userId,
+            userId: this.ensureUserId(),
             name: this.userName || 'Guest',
-            avatarColor: this.avatarColor
+            avatarColor: this.avatarColor,
+            m: this.room.media ? this.room.media.id : '',
+            t: this.room.media ? this.room.media.type : 'movie',
+            hostClaim: this.didICreateRoom(this.room.code) ? 1 : 0
         });
 
         if (!res || !res.success || !res.data) {
@@ -980,7 +1037,10 @@ const WatchParty = {
     },
 
     isHost() {
-        return Boolean(this.room && this.room.hostId && this.room.hostId === this.userId);
+        this.ensureUserId();
+        if (!this.room) return false;
+        if (this.room.hostId && this.room.hostId === this.userId) return true;
+        return this.room.hostId === 'shared' && this.didICreateRoom(this.room.code);
     },
 
     syncServerPills() {
@@ -1164,11 +1224,15 @@ const WatchParty = {
 
         const res = await Api.post('party_playback', {
             code: this.room.code,
-            userId: this.userId,
+            userId: this.ensureUserId(),
+            name: this.userName || 'Host',
             status,
             currentTime,
             bumpSeq,
-            manualSync
+            manualSync,
+            m: this.room.media ? this.room.media.id : '',
+            t: this.room.media ? this.room.media.type : 'movie',
+            hostClaim: this.didICreateRoom(this.room.code) ? 1 : 0
         });
 
         if (res && res.success && res.data) {
@@ -1348,9 +1412,11 @@ const WatchParty = {
         if (!this.room) return;
         const data = await Api.request('party_get', {
             code: this.room.code,
-            userId: this.userId,
+            userId: this.ensureUserId(),
+            name: this.userName || 'Guest',
             m: this.room.media ? this.room.media.id : '',
-            t: this.room.media ? this.room.media.type : 'movie'
+            t: this.room.media ? this.room.media.type : 'movie',
+            hostClaim: this.didICreateRoom(this.room.code) ? 1 : 0
         });
         if (data) {
             this.applyRoomUpdate(data);

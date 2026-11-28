@@ -91,6 +91,84 @@ function party_save_room($room) {
     return @file_put_contents($file, json_encode($room, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
+function party_rehydrate_room($code, $in) {
+    $mId = (int)($in['m'] ?? ($in['mediaId'] ?? 0));
+    if ($code === '' || $mId <= 0) return null;
+    $mType = (($in['t'] ?? ($in['mediaType'] ?? 'movie')) === 'tv') ? 'tv' : 'movie';
+    $tmdb = tmdb_request("/{$mType}/{$mId}", ['append_to_response' => 'videos'], 3600);
+    if (!$tmdb) return null;
+
+    $trailerKey = null;
+    if (!empty($tmdb['videos']['results'])) {
+        foreach ($tmdb['videos']['results'] as $v) {
+            if ($v['site'] === 'YouTube' && in_array($v['type'], ['Trailer', 'Teaser', 'Clip'])) {
+                $trailerKey = $v['key'];
+                if ($v['type'] === 'Trailer') break;
+            }
+        }
+    }
+
+    $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+    $isHostClaim = !empty($in['hostClaim']) && $userId !== '';
+    $hostName = mb_substr(trim((string)($in['name'] ?? ($in['hostName'] ?? 'Host'))), 0, 24) ?: 'Host';
+    $mTitle = $tmdb['title'] ?? $tmdb['name'] ?? 'Movie Night';
+
+    $room = [
+        'code' => $code,
+        'roomName' => $mTitle . ' Watch Party',
+        'hostId' => $isHostClaim ? $userId : 'shared',
+        'hostName' => $isHostClaim ? $hostName : 'Friend',
+        'createdAt' => time(),
+        'updatedAt' => time(),
+        'server' => 'vidlink',
+        'season' => 1,
+        'episode' => 1,
+        'playback' => [
+            'status' => 'playing',
+            'currentTime' => 0,
+            'updatedAt' => time(),
+            'seq' => 1
+        ],
+        'media' => [
+            'id' => $mId,
+            'type' => $mType,
+            'title' => $mTitle,
+            'poster_path' => $tmdb['poster_path'] ?? '',
+            'backdrop_path' => $tmdb['backdrop_path'] ?? '',
+            'release_date' => $tmdb['release_date'] ?? ($tmdb['first_air_date'] ?? ''),
+            'vote_average' => $tmdb['vote_average'] ?? 0,
+            'overview' => $tmdb['overview'] ?? '',
+            'trailer_key' => $trailerKey
+        ],
+        'seats' => [],
+        'messages' => [
+            [
+                'id' => uniqid('msg_', true),
+                'userId' => 'system',
+                'name' => 'Moviq Cinema',
+                'text' => "🎬 Joined Watch Party room {$code} for \"{$mTitle}\". Pick your seat!",
+                'type' => 'system',
+                'ts' => time()
+            ]
+        ]
+    ];
+    party_save_room($room);
+    return $room;
+}
+
+function party_reclaim_if_creator(&$room, $in) {
+    if (!$room) return;
+    $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+    if (($room['hostId'] ?? '') === 'shared' && !empty($in['hostClaim']) && $userId !== '') {
+        $room['hostId'] = $userId;
+        $claimName = mb_substr(trim((string)($in['name'] ?? '')), 0, 24);
+        if ($claimName !== '') {
+            $room['hostName'] = $claimName;
+        }
+        party_save_room($room);
+    }
+}
+
 $action = isset($_GET['action']) ? trim($_GET['action']) : '';
 $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -386,7 +464,10 @@ try {
             $hostName = trim((string)($in['hostName'] ?? 'Host'));
             if ($hostName === '') $hostName = 'Host';
             $hostName = mb_substr($hostName, 0, 24);
-            $hostId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? 'host_' . bin2hex(random_bytes(4))));
+            $hostId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            if ($hostId === '') {
+                $hostId = 'host_' . bin2hex(random_bytes(4));
+            }
             $mediaId = (int)($in['mediaId'] ?? 0);
             $mediaType = (($in['mediaType'] ?? 'movie') === 'tv') ? 'tv' : 'movie';
 
@@ -472,64 +553,9 @@ try {
 
             // Auto-rehydrate shared link room if serverless instance has empty /tmp
             if (!$room && $code !== '' && !empty($in['m'])) {
-                $mId = (int)$in['m'];
-                $mType = (($in['t'] ?? 'movie') === 'tv') ? 'tv' : 'movie';
-                if ($mId > 0) {
-                    $tmdb = tmdb_request("/{$mType}/{$mId}", ['append_to_response' => 'videos'], 3600);
-                    if ($tmdb) {
-                        $trailerKey = null;
-                        if (!empty($tmdb['videos']['results'])) {
-                            foreach ($tmdb['videos']['results'] as $v) {
-                                if ($v['site'] === 'YouTube' && in_array($v['type'], ['Trailer', 'Teaser', 'Clip'])) {
-                                    $trailerKey = $v['key'];
-                                    if ($v['type'] === 'Trailer') break;
-                                }
-                            }
-                        }
-                        $mTitle = $tmdb['title'] ?? $tmdb['name'] ?? 'Movie Night';
-                        $room = [
-                            'code' => $code,
-                            'roomName' => $mTitle . ' Watch Party',
-                            'hostId' => 'shared',
-                            'hostName' => 'Friend',
-                            'createdAt' => time(),
-                            'updatedAt' => time(),
-                            'server' => 'vidlink',
-                            'season' => 1,
-                            'episode' => 1,
-                            'playback' => [
-                                'status' => 'playing',
-                                'currentTime' => 0,
-                                'updatedAt' => time(),
-                                'seq' => 1
-                            ],
-                            'media' => [
-                                'id' => $mId,
-                                'type' => $mType,
-                                'title' => $mTitle,
-                                'poster_path' => $tmdb['poster_path'] ?? '',
-                                'backdrop_path' => $tmdb['backdrop_path'] ?? '',
-                                'release_date' => $tmdb['release_date'] ?? ($tmdb['first_air_date'] ?? ''),
-                                'vote_average' => $tmdb['vote_average'] ?? 0,
-                                'overview' => $tmdb['overview'] ?? '',
-                                'trailer_key' => $trailerKey
-                            ],
-                            'seats' => [],
-                            'messages' => [
-                                [
-                                    'id' => uniqid('msg_', true),
-                                    'userId' => 'system',
-                                    'name' => 'Moviq Cinema',
-                                    'text' => "🎬 Joined Watch Party room {$code} for \"{$mTitle}\". Pick your seat!",
-                                    'type' => 'system',
-                                    'ts' => time()
-                                ]
-                            ]
-                        ];
-                        party_save_room($room);
-                    }
-                }
+                $room = party_rehydrate_room($code, $in);
             }
+            party_reclaim_if_creator($room, $in);
 
             if ($room) {
                 if (!empty($in['userId']) && !empty($room['seats'])) {
@@ -561,6 +587,10 @@ try {
             $avatarColor = preg_replace('/[^#a-fA-F0-9]/', '', (string)($in['avatarColor'] ?? '#ff0080')) ?: '#ff0080';
 
             $room = party_load_room($code);
+            if (!$room && $code !== '' && !empty($in['m'])) {
+                $room = party_rehydrate_room($code, $in);
+            }
+            party_reclaim_if_creator($room, $in);
             if (!$room) {
                 $response['error'] = 'Watch Party room not found.';
                 break;
@@ -646,6 +676,10 @@ try {
             $msgType = (($in['type'] ?? 'chat') === 'reaction') ? 'reaction' : 'chat';
 
             $room = party_load_room($code);
+            if (!$room && $code !== '' && !empty($in['m'])) {
+                $room = party_rehydrate_room($code, $in);
+            }
+            party_reclaim_if_creator($room, $in);
             if (!$room) {
                 $response['error'] = 'Watch Party room not found.';
                 break;
@@ -678,6 +712,10 @@ try {
                 $server = 'vidlink';
             }
             $room = party_load_room($code);
+            if (!$room && $code !== '' && !empty($in['m'])) {
+                $room = party_rehydrate_room($code, $in);
+            }
+            party_reclaim_if_creator($room, $in);
             if (!$room) {
                 $response['error'] = 'Room not found.';
                 break;
@@ -714,6 +752,10 @@ try {
             $isManualSync = !empty($in['manualSync']);
 
             $room = party_load_room($code);
+            if (!$room && $code !== '' && !empty($in['m'])) {
+                $room = party_rehydrate_room($code, $in);
+            }
+            party_reclaim_if_creator($room, $in);
             if (!$room) {
                 $response['error'] = 'Room not found.';
                 break;
