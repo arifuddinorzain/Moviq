@@ -1608,18 +1608,9 @@ body.drawer-open {
     position: relative;
     width: 100%;
     padding-top: 162%;
-    /* Extended 2:3 artwork so bottom bleeds into Apple Liquid Glass dock */
+    /* Extended 2:3 artwork so bottom fades smoothly into black info overlay */
     background: #0b0f1a;
     overflow: hidden;
-}
-
-.poster-wrapper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(6, 10, 18, 0) 48%, rgba(6, 10, 18, 0.36) 76%, rgba(6, 10, 18, 0.52) 100%);
-    pointer-events: none;
-    z-index: 1;
 }
 
 .card-poster-img {
@@ -1679,7 +1670,7 @@ body.drawer-open {
 /* Bookmark Watchlist Button on Card */
 .card-bookmark-btn {
     position: absolute;
-    bottom: 82px;
+    bottom: 70px;
     right: 10px;
     width: 34px;
     height: 34px;
@@ -1755,25 +1746,26 @@ body.drawer-open {
     transform: scale(1);
 }
 
-/* Apple Liquid Glass Floating Info Card */
+/* Card Info Bottom Dark Fade */
 .card-info {
     position: absolute;
-    left: 7px;
-    right: 7px;
-    bottom: 7px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 5;
-    padding: 0.68rem 0.8rem;
-    border-radius: 16px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.30) 0%, rgba(225, 242, 255, 0.16) 52%, rgba(165, 224, 255, 0.24) 100%);
-    backdrop-filter: blur(26px) saturate(210%) brightness(1.16);
-    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.16);
-    border: 1px solid rgba(255, 255, 255, 0.48);
-    box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
-        inset 1px 0 1px rgba(255, 255, 255, 0.38),
-        inset 0 -1.5px 2px rgba(145, 220, 255, 0.42),
-        inset 0 0 18px rgba(255, 255, 255, 0.18),
-        0 10px 24px -8px rgba(0, 0, 0, 0.45);
+    padding: 1.85rem 0.85rem 0.78rem;
+    border-radius: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(6, 8, 13, 0) 0%,
+        rgba(6, 8, 13, 0.56) 38%,
+        rgba(6, 8, 13, 0.88) 72%,
+        rgba(6, 8, 13, 0.98) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
 }
 
 .card-title {
@@ -1793,8 +1785,7 @@ body.drawer-open {
     align-items: center;
     justify-content: space-between;
     font-size: 0.75rem;
-    color: rgba(240, 248, 255, 0.92);
-    text-shadow: 0 1px 4px rgba(6, 12, 24, 0.45);
+    color: rgba(226, 232, 240, 0.85);
 }
 
 /* Netflix Style Top 10 Styled Rank Shelf */
@@ -1876,7 +1867,7 @@ body.drawer-open {
 }
 
 .movies-grid.compact-mode .card-info {
-    padding: 0.6rem;
+    padding: 1.4rem 0.65rem 0.6rem;
 }
 
 .movies-grid.compact-mode .card-title {
@@ -4262,15 +4253,15 @@ body.theater-mode-active .site-header:hover {
     }
 
     .card-info {
-        left: 5px;
-        right: 5px;
-        bottom: 5px;
-        padding: 0.46rem 0.56rem;
-        border-radius: 13px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 1.3rem 0.6rem 0.55rem;
+        border-radius: 0;
     }
 
     .card-bookmark-btn {
-        bottom: 62px;
+        bottom: 58px;
         right: 7px;
         width: 28px;
         height: 28px;
