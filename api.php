@@ -428,6 +428,12 @@ try {
                 'server' => 'vidlink',
                 'season' => max(1, (int)($in['season'] ?? 1)),
                 'episode' => max(1, (int)($in['episode'] ?? 1)),
+                'playback' => [
+                    'status' => 'playing',
+                    'currentTime' => 0,
+                    'updatedAt' => time(),
+                    'seq' => 1
+                ],
                 'media' => [
                     'id' => $mediaId,
                     'type' => $mediaType,
@@ -491,6 +497,12 @@ try {
                             'server' => 'vidlink',
                             'season' => 1,
                             'episode' => 1,
+                            'playback' => [
+                                'status' => 'playing',
+                                'currentTime' => 0,
+                                'updatedAt' => time(),
+                                'seq' => 1
+                            ],
                             'media' => [
                                 'id' => $mId,
                                 'type' => $mType,
@@ -688,6 +700,67 @@ try {
                 $room['messages'] = array_slice($room['messages'], -60);
                 party_save_room($room);
             }
+            $response['success'] = true;
+            $response['data'] = $room;
+            break;
+
+        case 'party_playback':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            $status = (($in['status'] ?? 'playing') === 'paused') ? 'paused' : 'playing';
+            $currentTime = max(0, round((float)($in['currentTime'] ?? 0), 1));
+            $bumpSeq = !empty($in['bumpSeq']);
+            $isManualSync = !empty($in['manualSync']);
+
+            $room = party_load_room($code);
+            if (!$room) {
+                $response['error'] = 'Room not found.';
+                break;
+            }
+            if ($userId === '' || ($room['hostId'] ?? '') !== $userId) {
+                $response['error'] = 'Only the room creator can control playback.';
+                break;
+            }
+
+            $prev = $room['playback'] ?? ['status' => 'playing', 'currentTime' => 0, 'updatedAt' => time(), 'seq' => 1];
+            $prevStatus = $prev['status'] ?? 'playing';
+            $seq = (int)($prev['seq'] ?? 1);
+            if ($bumpSeq || $prevStatus !== $status) {
+                $seq++;
+            }
+
+            $room['playback'] = [
+                'status' => $status,
+                'currentTime' => $currentTime,
+                'updatedAt' => time(),
+                'seq' => $seq
+            ];
+
+            if ($prevStatus !== $status || $isManualSync) {
+                $mins = floor($currentTime / 60);
+                $secs = floor($currentTime) % 60;
+                $timeStr = sprintf('%02d:%02d', $mins, $secs);
+                $hostLabel = $room['hostName'] ?? 'Host';
+                if ($isManualSync) {
+                    $notice = "🔄 {$hostLabel} synced everyone to {$timeStr}.";
+                } elseif ($status === 'paused') {
+                    $notice = "⏸️ {$hostLabel} paused the movie at {$timeStr}.";
+                } else {
+                    $notice = "▶️ {$hostLabel} resumed the movie at {$timeStr}.";
+                }
+                $room['messages'][] = [
+                    'id' => uniqid('msg_', true),
+                    'userId' => 'system',
+                    'name' => 'Moviq Cinema',
+                    'text' => $notice,
+                    'type' => 'system',
+                    'ts' => time()
+                ];
+                $room['messages'] = array_slice($room['messages'], -60);
+            }
+
+            party_save_room($room);
             $response['success'] = true;
             $response['data'] = $room;
             break;

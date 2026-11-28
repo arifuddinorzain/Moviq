@@ -21,6 +21,10 @@ const WatchParty = {
     seenReactionIds: new Set(),
     activePlayerSignature: '',
     pickerMoviesCache: [],
+    hostCurrentTime: 0,
+    lastPlaybackSeq: 0,
+    lastPlaybackHeartbeatAt: 0,
+    playbackDebounceTimer: null,
     initialized: false,
 
     init() {
@@ -30,6 +34,7 @@ const WatchParty = {
         this.loadUserIdentity();
         this.bindChooserEvents();
         this.bindPartyEvents();
+        this.bindPlayerPostMessageListener();
     },
 
     loadUserIdentity() {
@@ -290,6 +295,34 @@ const WatchParty = {
                 this.updateCinemaPlayer(true);
             });
         });
+
+        // Host Play / Pause & Sync Controls
+        const hostPlayPauseBtn = document.getElementById('partyHostPlayPauseBtn');
+        if (hostPlayPauseBtn) {
+            hostPlayPauseBtn.addEventListener('click', () => {
+                if (!this.room || !this.isHost()) return;
+                const currStatus = (this.room.playback && this.room.playback.status) || 'playing';
+                const nextStatus = currStatus === 'paused' ? 'playing' : 'paused';
+                this.sendHostPlayback(nextStatus, this.hostCurrentTime, true, false, true);
+            });
+        }
+
+        const hostSyncBtn = document.getElementById('partyHostSyncBtn');
+        if (hostSyncBtn) {
+            hostSyncBtn.addEventListener('click', () => {
+                if (!this.room || !this.isHost()) return;
+                this.sendHostPlayback('playing', this.hostCurrentTime, true, true, true);
+            });
+        }
+
+        const guestResyncBtn = document.getElementById('partyGuestResyncBtn');
+        if (guestResyncBtn) {
+            guestResyncBtn.addEventListener('click', () => {
+                if (!this.room || this.isHost()) return;
+                this.applyPlaybackState(this.room, true);
+                if (window.App) App.showToast('Resynced to Host timestamp.', 'success');
+            });
+        }
 
         // Quick Emoji Reactions (both chat bar & cinema bottom HUD)
         document.querySelectorAll('.party-reaction-bar .reaction-btn, .cinema-quick-reacts .reaction-btn').forEach(btn => {
@@ -879,7 +912,10 @@ const WatchParty = {
         this.renderAudienceStrip();
         this.renderChatMessages();
         this.syncServerPills();
-        this.updateCinemaPlayer(false);
+        const initPlayback = this.room.playback || { status: 'playing', currentTime: 0, seq: 1 };
+        this.lastPlaybackSeq = initPlayback.seq || 1;
+        this.hostCurrentTime = initPlayback.currentTime || 0;
+        this.applyPlaybackState(this.room, true);
 
         const viewport = document.getElementById('party3dViewport');
         const screenDom = document.getElementById('partyScreenDomWrapper');
@@ -981,17 +1017,18 @@ const WatchParty = {
         }
     },
 
-    getEmbedUrl(media, server, season = 1, episode = 1) {
+    getEmbedUrl(media, server, season = 1, episode = 1, startAt = 0) {
         const id = media.id;
         const type = media.type === 'tv' ? 'tv' : 'movie';
+        const startSec = Math.max(0, Math.floor(Number(startAt) || 0));
 
         if (server === 'trailer' && media.trailer_key) {
-            return `https://www.youtube.com/embed/${encodeURIComponent(media.trailer_key)}?autoplay=1&rel=0&modestbranding=1`;
+            return `https://www.youtube.com/embed/${encodeURIComponent(media.trailer_key)}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1${startSec > 0 ? `&start=${startSec}` : ''}`;
         }
         if (server === 'vidfast') {
             return type === 'tv'
-                ? `https://vidfast.vc/tv/${id}/${season}/${episode}?autoPlay=true&theme=ff0080`
-                : `https://vidfast.vc/movie/${id}?autoPlay=true&theme=ff0080`;
+                ? `https://vidfast.vc/tv/${id}/${season}/${episode}?autoPlay=true&theme=ff0080${startSec > 0 ? `&startAt=${startSec}` : ''}`
+                : `https://vidfast.vc/movie/${id}?autoPlay=true&theme=ff0080${startSec > 0 ? `&startAt=${startSec}` : ''}`;
         }
         if (server === 'embedsu') {
             return type === 'tv'
@@ -1005,11 +1042,11 @@ const WatchParty = {
         }
         // Default: vidlink
         return type === 'tv'
-            ? `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=ff0080&secondaryColor=7928ca&iconColor=ff0080&muted=false&volume=1`
-            : `https://vidlink.pro/movie/${id}?primaryColor=ff0080&secondaryColor=7928ca&iconColor=ff0080&muted=false&volume=1`;
+            ? `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=ff0080&secondaryColor=7928ca&iconColor=ff0080&muted=false&volume=1&autoplay=true${startSec > 0 ? `&startAt=${startSec}` : ''}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=ff0080&secondaryColor=7928ca&iconColor=ff0080&muted=false&volume=1&autoplay=true${startSec > 0 ? `&startAt=${startSec}` : ''}`;
     },
 
-    updateCinemaPlayer(forceReload = false) {
+    updateCinemaPlayer(forceReload = false, startAt = 0) {
         if (!this.room || !this.room.media) return;
         const frame = document.getElementById('partyMoviePlayerFrame');
         if (!frame) return;
@@ -1024,7 +1061,204 @@ const WatchParty = {
         if (!forceReload && this.activePlayerSignature === sig) return;
 
         this.activePlayerSignature = sig;
-        frame.src = this.getEmbedUrl(this.room.media, srv, this.room.season || 1, this.room.episode || 1);
+        frame.src = this.getEmbedUrl(this.room.media, srv, this.room.season || 1, this.room.episode || 1, startAt);
+    },
+
+    formatClock(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(r).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    },
+
+    sendYouTubeCommand(func, args = []) {
+        const frame = document.getElementById('partyMoviePlayerFrame');
+        if (!frame || !frame.contentWindow) return;
+        frame.contentWindow.postMessage(JSON.stringify({
+            event: 'command',
+            func,
+            args
+        }), '*');
+    },
+
+    bindPlayerPostMessageListener() {
+        window.addEventListener('message', (event) => {
+            if (this.currentStage !== 'cinema' || !this.room) return;
+            const origin = event.origin || '';
+            if (!origin.includes('vidlink.pro') && !origin.includes('vidfast.vc')) return;
+
+            let payload = event.data;
+            if (typeof payload === 'string') {
+                try {
+                    payload = JSON.parse(payload);
+                } catch (e) {
+                    return;
+                }
+            }
+            if (!payload || typeof payload !== 'object') return;
+
+            const evName = payload.event || payload.type || '';
+            const rawData = payload.data;
+            let timeVal = null;
+            if (typeof rawData === 'number') {
+                timeVal = rawData;
+            } else if (rawData && typeof rawData === 'object') {
+                timeVal = rawData.currentTime ?? rawData.time ?? rawData.seconds ?? null;
+            } else if (typeof payload.currentTime === 'number') {
+                timeVal = payload.currentTime;
+            }
+
+            if (typeof timeVal === 'number' && !isNaN(timeVal) && timeVal >= 0) {
+                this.hostCurrentTime = timeVal;
+                const badge = document.getElementById('partyHostTimeBadge');
+                if (badge) badge.textContent = this.formatClock(timeVal);
+            }
+
+            if (!this.isHost()) return;
+
+            if (evName === 'pause' || evName === 'play' || evName === 'seeked') {
+                clearTimeout(this.playbackDebounceTimer);
+                this.playbackDebounceTimer = setTimeout(() => {
+                    const nextStatus = evName === 'pause' ? 'paused' : 'playing';
+                    const isSeek = evName === 'seeked';
+                    this.sendHostPlayback(nextStatus, this.hostCurrentTime, true, isSeek, false);
+                }, 350);
+            } else if (evName === 'timeupdate' && this.hostCurrentTime > 0) {
+                const now = Date.now();
+                if (now - this.lastPlaybackHeartbeatAt >= 12000) {
+                    this.lastPlaybackHeartbeatAt = now;
+                    Api.post('party_playback', {
+                        code: this.room.code,
+                        userId: this.userId,
+                        status: (this.room.playback && this.room.playback.status) || 'playing',
+                        currentTime: this.hostCurrentTime,
+                        bumpSeq: false
+                    });
+                }
+            }
+        });
+    },
+
+    async sendHostPlayback(status, currentTime = 0, bumpSeq = true, manualSync = false, fromButton = false) {
+        if (!this.room || !this.isHost()) return;
+
+        const srv = this.room.server || 'vidlink';
+        if (srv === 'trailer') {
+            if (status === 'paused') {
+                this.sendYouTubeCommand('pauseVideo');
+            } else {
+                this.sendYouTubeCommand('playVideo');
+            }
+        } else if (fromButton && window.App) {
+            if (status === 'paused') {
+                App.showToast('Stream paused for all friends (pause your own player too if still playing).', 'info');
+            } else if (manualSync) {
+                App.showToast(`Synced all friends to ${this.formatClock(currentTime)}.`, 'success');
+            } else {
+                App.showToast('Resumed movie for all friends.', 'success');
+            }
+        }
+
+        const res = await Api.post('party_playback', {
+            code: this.room.code,
+            userId: this.userId,
+            status,
+            currentTime,
+            bumpSeq,
+            manualSync
+        });
+
+        if (res && res.success && res.data) {
+            this.room.playback = res.data.playback;
+            this.applyPlaybackState(this.room, false);
+        }
+    },
+
+    applyPlaybackState(room, forceResync = false) {
+        if (!room) return;
+        const pb = room.playback || { status: 'playing', currentTime: 0, updatedAt: Math.floor(Date.now() / 1000), seq: 1 };
+        const isHost = this.isHost();
+        const hostTools = document.getElementById('partyHostPlaybackTools');
+        const guestTools = document.getElementById('partyGuestPlaybackTools');
+        const hostBtn = document.getElementById('partyHostPlayPauseBtn');
+        const hostTimeBadge = document.getElementById('partyHostTimeBadge');
+        const guestBadge = document.getElementById('partyGuestPlaybackBadge');
+        const pausedOverlay = document.getElementById('partyScreenPausedOverlay');
+        const pausedTitle = document.getElementById('partyPausedOverlayTitle');
+        const pausedSub = document.getElementById('partyPausedOverlaySub');
+        const frame = document.getElementById('partyMoviePlayerFrame');
+
+        if (hostTools) hostTools.style.display = isHost ? 'inline-flex' : 'none';
+        if (guestTools) guestTools.style.display = isHost ? 'none' : 'inline-flex';
+
+        if (isHost) {
+            if (pausedOverlay) pausedOverlay.style.display = 'none';
+            if (hostBtn) {
+                if (pb.status === 'paused') {
+                    hostBtn.innerHTML = '<i class="fa-solid fa-play"></i> <span>Play for All</span>';
+                } else {
+                    hostBtn.innerHTML = '<i class="fa-solid fa-pause"></i> <span>Pause for All</span>';
+                }
+            }
+            if (hostTimeBadge) {
+                hostTimeBadge.textContent = this.formatClock(this.hostCurrentTime || pb.currentTime || 0);
+            }
+            if (forceResync) {
+                this.updateCinemaPlayer(false, pb.currentTime || 0);
+            }
+            return;
+        }
+
+        // Guest / Joiner Synchronization
+        const srv = room.server || 'vidlink';
+        const hostName = this.escapeHtml(room.hostName || 'Host');
+        const elapsedSinceUpdate = Math.min(8, Math.max(0, Math.floor(Date.now() / 1000 - (pb.updatedAt || Date.now() / 1000))));
+        const targetTime = Math.max(0, Math.floor((pb.currentTime || 0) + (pb.status === 'playing' ? elapsedSinceUpdate : 0)));
+
+        if (guestBadge) {
+            if (pb.status === 'paused') {
+                guestBadge.classList.add('is-paused');
+                guestBadge.innerHTML = `<i class="fa-solid fa-pause"></i> <span>Paused by ${hostName} (${this.formatClock(pb.currentTime)})</span>`;
+            } else {
+                guestBadge.classList.remove('is-paused');
+                guestBadge.innerHTML = `<i class="fa-solid fa-play"></i> <span>Synced with ${hostName}</span>`;
+            }
+        }
+
+        if (pb.status === 'paused') {
+            if (pausedOverlay) pausedOverlay.style.display = 'flex';
+            if (pausedTitle) pausedTitle.textContent = `Paused by ${room.hostName || 'Host'}`;
+            if (pausedSub) pausedSub.textContent = `Paused at ${this.formatClock(pb.currentTime || 0)} — waiting for host to resume...`;
+
+            if (srv === 'trailer') {
+                this.sendYouTubeCommand('pauseVideo');
+            } else if (frame && frame.src) {
+                // Stop audio/video cleanly while paused by host
+                frame.src = '';
+                this.activePlayerSignature = '';
+            }
+            this.lastPlaybackSeq = pb.seq || this.lastPlaybackSeq;
+            return;
+        }
+
+        // Status === 'playing'
+        if (pausedOverlay) pausedOverlay.style.display = 'none';
+
+        const seqChanged = (pb.seq || 1) !== this.lastPlaybackSeq;
+        const needsLoad = !frame || !frame.src || frame.src === window.location.href || this.activePlayerSignature === '';
+
+        if (forceResync || seqChanged || needsLoad) {
+            this.lastPlaybackSeq = pb.seq || 1;
+            if (srv === 'trailer' && !needsLoad && !forceResync) {
+                this.sendYouTubeCommand('seekTo', [targetTime, true]);
+                this.sendYouTubeCommand('playVideo');
+            } else {
+                this.updateCinemaPlayer(true, targetTime);
+            }
+        }
     },
 
     async sendChatOrReaction(text, type = 'chat') {
@@ -1096,7 +1330,7 @@ const WatchParty = {
     startPolling() {
         this.stopPolling();
         const isCompact = window.Api && Api.isTabletOrMobile();
-        const intervalMs = isCompact ? 5000 : 3000;
+        const intervalMs = isCompact ? 3200 : 2400;
         this.pollTimer = setInterval(() => {
             if (document.hidden || !this.room || this.currentStage === 'setup') return;
             this.pollRoomState();
@@ -1138,11 +1372,12 @@ const WatchParty = {
             }
         });
 
-        // Skip redundant DOM & 3D updates if seats, messages, and server have not changed
+        // Skip redundant DOM & 3D updates if seats, messages, server, and playback have not changed
         const seatsKeys = Object.entries(this.room.seats).map(([k, v]) => `${k}:${v.userId}`).sort().join(',');
         const msgs = this.room.messages || [];
         const lastMsgId = msgs.length ? msgs[msgs.length - 1].id : '';
-        const sig = `${this.currentStage}|${this.room.server}|${seatsKeys}|${msgs.length}|${lastMsgId}`;
+        const pb = this.room.playback || { status: 'playing', seq: 1 };
+        const sig = `${this.currentStage}|${this.room.server}|${pb.status}:${pb.seq}|${seatsKeys}|${msgs.length}|${lastMsgId}`;
         if (this.lastRenderSignature === sig) return;
         this.lastRenderSignature = sig;
 
@@ -1157,8 +1392,9 @@ const WatchParty = {
             this.renderChatMessages();
             if (prevServer !== this.room.server) {
                 this.syncServerPills();
-                this.updateCinemaPlayer(true);
+                this.updateCinemaPlayer(true, pb.currentTime || 0);
             }
+            this.applyPlaybackState(this.room, false);
         }
     },
 

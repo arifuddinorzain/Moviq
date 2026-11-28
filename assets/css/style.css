@@ -9578,6 +9578,94 @@ body.vip-active .card-play-btn i {
     border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.party-playback-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.host-playback-tools,
+.guest-playback-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.party-time-badge {
+    font-family: monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(0, 242, 254, 0.12);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.28);
+}
+
+.guest-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.guest-sync-pill.is-paused {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.38);
+}
+
+.cinema3d-screen-dom {
+    position: relative;
+}
+
+.cinema-screen-paused-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: radial-gradient(circle at center, rgba(18, 22, 36, 0.94) 0%, rgba(4, 5, 10, 0.98) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    color: #fff;
+}
+
+.paused-overlay-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(121, 40, 202, 0.45), rgba(255, 0, 128, 0.45));
+    border: 2px solid rgba(255, 0, 128, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 0 40px rgba(255, 0, 128, 0.4);
+}
+
+.cinema-screen-paused-overlay h3 {
+    font-family: var(--font-heading);
+    font-size: 2.3rem;
+    margin: 0 0 0.5rem;
+}
+
+.cinema-screen-paused-overlay p {
+    font-size: 1.25rem;
+    color: #cbd5e1;
+    margin: 0;
+}
+
 .party-cinema-workspace {
     display: grid;
     grid-template-columns: 1fr 340px;

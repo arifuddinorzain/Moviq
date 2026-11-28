@@ -743,7 +743,7 @@ require_once __DIR__ . '/includes/navbar.php';
                     </div>
                 </div>
 
-                <!-- Server Switcher Bar -->
+                <!-- Server Switcher & Host Playback Control Bar -->
                 <div class="party-server-bar" id="partyServerBar">
                     <span class="servers-label"><i class="fa-solid fa-server"></i> Stream Source:</span>
                     <div class="party-server-pills" id="partyServerPills">
@@ -752,6 +752,27 @@ require_once __DIR__ . '/includes/navbar.php';
                         <button type="button" class="server-pill" data-server="embedsu"><i class="fa-solid fa-server"></i> EmbedSU</button>
                         <button type="button" class="server-pill" data-server="vidsrc"><i class="fa-solid fa-film"></i> VidSrc</button>
                         <button type="button" class="server-pill" data-server="trailer"><i class="fa-brands fa-youtube"></i> Official Trailer</button>
+                    </div>
+                    <div class="party-playback-controls" id="partyPlaybackControls">
+                        <!-- Host Controls -->
+                        <div class="host-playback-tools" id="partyHostPlaybackTools" style="display: none;">
+                            <button type="button" class="btn btn-gradient btn-sm" id="partyHostPlayPauseBtn">
+                                <i class="fa-solid fa-pause"></i> <span>Pause for All</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="partyHostSyncBtn" title="Sync all friends to your current timestamp">
+                                <i class="fa-solid fa-rotate"></i> <span>Sync All</span>
+                            </button>
+                            <span class="party-time-badge" id="partyHostTimeBadge">00:00</span>
+                        </div>
+                        <!-- Guest Status -->
+                        <div class="guest-playback-tools" id="partyGuestPlaybackTools" style="display: none;">
+                            <span class="guest-sync-pill" id="partyGuestPlaybackBadge">
+                                <i class="fa-solid fa-play"></i> <span>Synced with Host</span>
+                            </span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="partyGuestResyncBtn" title="Resync stream to Host's current timestamp">
+                                <i class="fa-solid fa-rotate"></i> <span>Resync</span>
+                            </button>
+                        </div>
                     </div>
                     <span class="party-server-role-note" id="partyServerRoleNote"></span>
                 </div>
@@ -788,6 +809,11 @@ require_once __DIR__ . '/includes/navbar.php';
                                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                                     title="Watch Party Cinema Screen">
                                 </iframe>
+                                <div class="cinema-screen-paused-overlay" id="partyScreenPausedOverlay" style="display: none;">
+                                    <div class="paused-overlay-icon"><i class="fa-solid fa-pause"></i></div>
+                                    <h3 id="partyPausedOverlayTitle">Paused by Host</h3>
+                                    <p id="partyPausedOverlaySub">Waiting for the room creator to resume the movie...</p>
+                                </div>
                             </div>
                         </div>
 
