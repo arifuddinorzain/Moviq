@@ -31,6 +31,24 @@ const Api = {
     },
 
     /**
+     * POST JSON helper for stateful Watch Party endpoints
+     */
+    async post(action, body = {}) {
+        try {
+            const response = await fetch(`${this.baseUrl}?action=${encodeURIComponent(action)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const result = await response.json();
+            return result;
+        } catch (error) {
+            console.error(`API Post Error [${action}]:`, error);
+            return { success: false, error: 'Network error. Please try again.' };
+        }
+    },
+
+    /**
      * Get Hero Slider curated slides
      */
     async getHeroSlides() {

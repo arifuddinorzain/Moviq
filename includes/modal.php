@@ -453,3 +453,46 @@
     </div>
 </div>
 
+<!-- Live Experience Chooser Modal (Live TV vs Watch Party Cinema) -->
+<div class="modal-overlay live-choice-modal-overlay" id="liveChoiceModalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-container live-choice-modal-container">
+        <button class="modal-close-btn" id="liveChoiceCloseBtn" aria-label="Close modal">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="live-choice-header">
+            <div class="live-choice-pill">
+                <span class="live-dot-pulse"></span>
+                <span>CHOOSE LIVE EXPERIENCE</span>
+            </div>
+            <h2 class="live-choice-title">How Do You Want to Watch?</h2>
+            <p class="live-choice-subtitle">Stream 24/7 live TV channels or create a virtual 3D cinema room to watch movies together with friends anywhere.</p>
+        </div>
+
+        <div class="live-choice-grid">
+            <button type="button" class="live-choice-card choice-livetv" id="chooseLiveTvBtn">
+                <div class="choice-card-glow"></div>
+                <div class="choice-icon-wrap">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+                <div class="choice-badge-tag live-tag"><span class="live-inner-dot"></span> 24/7 LIVE</div>
+                <h3>Watch Live TV</h3>
+                <p>Stream global &amp; Malaysian live television channels — Movies, Sports, News, Music &amp; Cartoons.</p>
+                <span class="choice-cta">Open Live TV <i class="fa-solid fa-arrow-right"></i></span>
+            </button>
+
+            <button type="button" class="live-choice-card choice-party" id="chooseWatchPartyBtn">
+                <div class="choice-card-glow"></div>
+                <div class="choice-icon-wrap party-icon">
+                    <i class="fa-solid fa-couch"></i>
+                </div>
+                <div class="choice-badge-tag party-tag"><i class="fa-solid fa-sparkles"></i> NEW &bull; 3D CINEMA POV</div>
+                <h3>Watch Party</h3>
+                <p>Create a cinema room, invite distant friends, pick your theater seat &amp; watch from your seat's 3D view!</p>
+                <span class="choice-cta">Enter Watch Party <i class="fa-solid fa-arrow-right"></i></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+

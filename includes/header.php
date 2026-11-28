@@ -21,9 +21,11 @@
     <meta property="twitter:title" content="Moviq — Discover Movies, TV Shows & Trailers">
     <meta property="twitter:description" content="Explore trending blockbusters, stream trailers, and manage your personal watchlist.">
 
-    <!-- Preconnect to TMDB Image CDN & Google Fonts -->
+    <!-- Preconnect to TMDB Image CDN, jsDelivr & Google Fonts -->
     <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
     <link rel="dns-prefetch" href="https://image.tmdb.org">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://vidlink.pro">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

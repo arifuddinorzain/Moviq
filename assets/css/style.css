@@ -8519,3 +8519,1944 @@ body.vip-active .card-play-btn i {
         opacity: 0.95;
     }
 }
+
+/* ==========================================================================
+   LIVE MODE CHOOSER MODAL (LIVE TV vs WATCH PARTY)
+   ========================================================================== */
+.live-choice-modal-container {
+    max-width: 780px;
+    padding: 2.25rem;
+    background: linear-gradient(160deg, rgba(16, 22, 38, 0.98) 0%, rgba(8, 11, 20, 0.99) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.live-choice-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+}
+
+.live-choice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(255, 0, 128, 0.14);
+    border: 1px solid rgba(255, 0, 128, 0.35);
+    color: #ff66b2;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.85rem;
+}
+
+.live-choice-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 0.45rem;
+}
+
+.live-choice-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.5;
+}
+
+.live-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.live-choice-card {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    padding: 1.65rem;
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.live-choice-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.live-choice-card.choice-livetv:hover {
+    border-color: rgba(0, 242, 254, 0.55);
+    box-shadow: 0 14px 36px rgba(0, 242, 254, 0.16);
+}
+
+.live-choice-card.choice-party:hover {
+    border-color: rgba(255, 0, 128, 0.65);
+    box-shadow: 0 14px 36px rgba(255, 0, 128, 0.22);
+}
+
+.choice-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    background: rgba(0, 242, 254, 0.14);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.28);
+}
+
+.choice-icon-wrap.party-icon {
+    background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(255, 0, 128, 0.3));
+    color: #ff66b2;
+    border-color: rgba(255, 0, 128, 0.38);
+}
+
+.choice-badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+}
+
+.choice-badge-tag.live-tag {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.choice-badge-tag.party-tag {
+    background: rgba(255, 0, 128, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(255, 0, 128, 0.38);
+}
+
+.live-choice-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.28rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.live-choice-card p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+    flex: 1;
+}
+
+.choice-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0.35rem;
+}
+
+.choice-party .choice-cta {
+    color: #ff66b2;
+}
+
+.choice-livetv .choice-cta {
+    color: #00f2fe;
+}
+
+/* ==========================================================================
+   WATCH PARTY VIEW & CINEMA ROOM
+   ========================================================================== */
+.party-stage {
+    display: none;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+}
+
+.party-stage.active {
+    display: block;
+}
+
+.party-hero-banner {
+    text-align: center;
+    padding: 2.2rem 1.5rem;
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at top center, rgba(121, 40, 202, 0.22), rgba(10, 14, 24, 0.85) 65%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.75rem;
+}
+
+.party-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: rgba(255, 0, 128, 0.15);
+    border: 1px solid rgba(255, 0, 128, 0.35);
+    color: #ff66b2;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.9rem;
+}
+
+.party-hero-banner .page-subheading {
+    margin: 0.5rem auto 1.4rem;
+    max-width: 680px;
+}
+
+.party-mode-tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.party-mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.22s ease;
+}
+
+.party-mode-tab.active {
+    background: var(--grad-primary);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 0, 128, 0.3);
+}
+
+.party-setup-panel {
+    display: none;
+}
+
+.party-setup-panel.active {
+    display: block;
+}
+
+.party-setup-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.party-form-card,
+.party-picker-card,
+.party-join-card {
+    background: rgba(13, 18, 30, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+}
+
+.party-card-heading {
+    font-family: var(--font-heading);
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.party-card-heading i {
+    color: #ff0080;
+}
+
+.party-form-group {
+    margin-bottom: 1rem;
+}
+
+.party-form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
+}
+
+.party-input {
+    width: 100%;
+    padding: 0.72rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.party-input:focus {
+    border-color: #ff0080;
+}
+
+.party-code-input {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 800;
+    text-align: center;
+}
+
+.party-selected-movie-box {
+    margin: 1.15rem 0 1.25rem;
+    padding: 0.9rem;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.selected-empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 0.8rem 0.5rem;
+    font-size: 0.84rem;
+}
+
+.selected-empty-state i {
+    font-size: 1.6rem;
+    color: #ff0080;
+    margin-bottom: 0.45rem;
+    display: block;
+}
+
+.selected-movie-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.selected-movie-preview img {
+    width: 56px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.selected-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(255, 0, 128, 0.2);
+    color: #ff66b2;
+    margin-bottom: 0.3rem;
+}
+
+.selected-movie-meta h4 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 0.2rem;
+}
+
+.selected-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.party-create-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.party-create-btn:disabled,
+.party-sit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.party-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.party-picker-header .party-card-heading {
+    margin-bottom: 0;
+}
+
+.party-movie-search-box {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 340px;
+}
+
+.party-movie-search-box i {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.party-movie-search-box input {
+    width: 100%;
+    padding: 0.6rem 0.9rem 0.6rem 2.3rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.party-movie-search-box input:focus {
+    border-color: #ff0080;
+}
+
+.party-movie-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 0.85rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.party-pick-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 0.4rem;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.party-pick-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.party-pick-card.selected {
+    border-color: #ff0080;
+    background: rgba(255, 0, 128, 0.14);
+    box-shadow: 0 0 18px rgba(255, 0, 128, 0.3);
+}
+
+.pick-poster-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 0.45rem;
+    background: #0b101b;
+}
+
+.pick-poster-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pick-check-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ff0080;
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+}
+
+.party-pick-card.selected .pick-check-badge {
+    display: flex;
+}
+
+.pick-rating {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    padding: 0.14rem 0.42rem;
+    border-radius: 6px;
+    background: rgba(6, 8, 13, 0.85);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fbbf24;
+}
+
+.pick-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.8rem;
+    margin-bottom: 0.12rem;
+}
+
+.pick-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.party-picker-loading {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2.5rem;
+    color: var(--text-secondary);
+}
+
+.party-join-card {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 2.2rem;
+}
+
+.join-icon-circle {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(255, 0, 128, 0.35));
+    color: #ff66b2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+}
+
+.party-join-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    margin-bottom: 0.45rem;
+}
+
+.party-join-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1.4rem;
+}
+
+.party-join-fields {
+    text-align: left;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    margin-bottom: 1.1rem;
+}
+
+/* ==========================================================================
+   STAGE 2: CINEMA HALL SEAT SELECTION & MINI POV PREVIEW
+   ========================================================================== */
+.party-room-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: rgba(13, 18, 30, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.4rem;
+}
+
+.party-room-topbar-left,
+.party-room-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.party-room-name-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #ff66b2;
+}
+
+.party-room-movie-title {
+    font-family: var(--font-heading);
+    font-size: 1.18rem;
+    margin: 0;
+}
+
+.party-code-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.84rem;
+}
+
+.party-code-chip strong {
+    color: #00f2fe;
+    letter-spacing: 0.12em;
+}
+
+.party-booking-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.party-seatmap-card,
+.party-seat-preview-card {
+    background: rgba(10, 14, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+}
+
+.cinema-screen-arc {
+    text-align: center;
+    margin-bottom: 1.4rem;
+}
+
+.screen-arc-bar {
+    width: 82%;
+    height: 12px;
+    margin: 0 auto 0.5rem;
+    border-top: 4px solid #00f2fe;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 242, 254, 0.55);
+}
+
+.screen-arc-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+}
+
+.screen-arc-label strong {
+    color: #e2e8f0;
+}
+
+.seat-legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.seat-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px 4px 2px 2px;
+    display: inline-block;
+}
+
+.seat-dot.available {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.seat-dot.sweetspot {
+    background: rgba(121, 40, 202, 0.35);
+    border: 1px solid rgba(251, 191, 36, 0.6);
+}
+
+.seat-dot.selected {
+    background: #ff0080;
+    box-shadow: 0 0 10px rgba(255, 0, 128, 0.75);
+}
+
+.seat-dot.occupied {
+    background: #00f2fe;
+}
+
+.party-seat-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: center;
+    overflow-x: auto;
+    padding: 0.4rem 0;
+}
+
+.cinema-seat-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.seat-row-label {
+    width: 18px;
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.seat-row-items {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+}
+
+.seat-aisle-gap {
+    width: 18px;
+}
+
+.cinema-seat-btn {
+    position: relative;
+    width: 34px;
+    height: 32px;
+    border-radius: 7px 7px 4px 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 4px solid rgba(255, 255, 255, 0.28);
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cinema-seat-btn:hover:not(.occupied) {
+    transform: translateY(-2px) scale(1.06);
+    background: rgba(255, 0, 128, 0.28);
+    border-color: #ff0080;
+    color: #fff;
+}
+
+.cinema-seat-btn.sweetspot:not(.occupied):not(.selected) {
+    background: rgba(121, 40, 202, 0.25);
+    border-color: rgba(251, 191, 36, 0.45);
+}
+
+.cinema-seat-btn.selected {
+    background: linear-gradient(135deg, #7928ca, #ff0080);
+    border-color: #ff80bf;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 0, 128, 0.75);
+    transform: scale(1.08);
+}
+
+.cinema-seat-btn.occupied {
+    background: var(--seat-occupant-color, #00f2fe);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #06080d;
+    font-weight: 900;
+    cursor: not-allowed;
+}
+
+/* Mini Seat View Preview */
+.preview-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #00f2fe;
+    margin-bottom: 0.4rem;
+}
+
+.preview-card-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    margin: 0 0 0.25rem;
+}
+
+.preview-card-header p {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    margin: 0 0 1rem;
+}
+
+.mini-cinema-pov-box {
+    border-radius: var(--radius-md);
+    background: radial-gradient(circle at 50% 35%, #161d31 0%, #05070c 85%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    margin-bottom: 1.1rem;
+}
+
+.mini-auditorium-stage {
+    position: relative;
+    height: 195px;
+    padding: 1.1rem 1.4rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.mini-wall-sconce {
+    position: absolute;
+    top: 32%;
+    width: 6px;
+    height: 36px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255, 0, 128, 0.6), rgba(121, 40, 202, 0.2));
+    box-shadow: 0 0 16px rgba(255, 0, 128, 0.45);
+}
+
+.mini-wall-sconce.left { left: 10px; }
+.mini-wall-sconce.right { right: 10px; }
+
+.mini-screen-frame {
+    position: relative;
+    width: 72%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 28px rgba(0, 242, 254, 0.25);
+    background: #000;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mini-screen-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
+}
+
+.mini-screen-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.28);
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.mini-front-seats {
+    width: 92%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    z-index: 2;
+}
+
+.mini-seat-row {
+    display: flex;
+    gap: 5px;
+}
+
+.mini-seat-dot {
+    width: 12px;
+    height: 7px;
+    border-radius: 3px 3px 0 0;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.mini-pov-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.mini-pov-stats strong {
+    color: #fff;
+}
+
+.party-lobby-friends {
+    margin-bottom: 1.1rem;
+}
+
+.party-lobby-friends h4 {
+    font-size: 0.85rem;
+    margin: 0 0 0.55rem;
+    color: var(--text-secondary);
+}
+
+.lobby-friends-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.lobby-empty-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.lobby-friend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.76rem;
+}
+
+.lobby-friend-chip.is-me {
+    border-color: rgba(255, 0, 128, 0.55);
+}
+
+.lobby-friend-chip .chip-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--chip-color, #ff0080);
+    color: #06080d;
+    font-weight: 900;
+    font-size: 0.68rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.party-sit-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   STAGE 3: INSIDE THE CINEMA HALL (3D SEAT POV + PLAYER + LIVE CHAT)
+   ========================================================================== */
+.cinema-hall-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.cinema-topbar-left,
+.cinema-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.cinema-seat-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(255, 0, 128, 0.32));
+    border: 1px solid rgba(255, 0, 128, 0.5);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.cinema-title-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.cinema-title-inline strong {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+}
+
+.angle-chip {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(0, 242, 254, 0.14);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+}
+
+.party-server-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-md);
+    background: rgba(13, 18, 30, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1rem;
+}
+
+.party-server-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.party-server-pills.host-locked .server-pill:not(.active) {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.party-server-pills.host-locked .server-pill.active {
+    cursor: default;
+}
+
+.party-server-role-note {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.party-server-role-note.is-host {
+    background: rgba(251, 191, 36, 0.14);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.party-server-role-note.is-guest {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.party-cinema-workspace {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.15rem;
+    align-items: stretch;
+}
+
+.party-cinema-workspace.chat-collapsed,
+.party-cinema-workspace.focus-screen {
+    grid-template-columns: 1fr;
+}
+
+.party-cinema-workspace.chat-collapsed .party-chat-panel,
+.party-cinema-workspace.focus-screen .party-chat-panel {
+    display: none;
+}
+
+/* Real 3D Cinema Auditorium Viewport */
+.party-auditorium-stage.cinema3d-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: #030305;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0;
+    height: clamp(540px, 72vh, 720px);
+    min-height: 500px;
+    display: block;
+}
+
+.cinema3d-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+    background: #030305;
+}
+
+.cinema3d-viewport:active {
+    cursor: grabbing;
+}
+
+.cinema3d-screen-dom {
+    width: 1280px;
+    height: 720px;
+    background: #000;
+    pointer-events: auto;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+}
+
+.cinema3d-viewport.fallback-2d .cinema3d-screen-dom {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 4rem 1.5rem;
+}
+
+/* Minimal Cinema HUD ("<   • View from F6") */
+.cinema-hud-bar {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.cinema-hud-back,
+.cinema-hud-chat-btn {
+    pointer-events: auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 12, 18, 0.72);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cinema-hud-back:hover,
+.cinema-hud-chat-btn:hover {
+    background: rgba(255, 0, 128, 0.45);
+    transform: scale(1.06);
+}
+
+.cinema-hud-seat-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(12, 13, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.hud-seat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+}
+
+.cinema-bottom-hud {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    pointer-events: none;
+}
+
+.cinema-bottom-hud .cinema-audience-bar {
+    pointer-events: auto;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.cinema-quick-reacts {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(10, 12, 18, 0.75);
+    padding: 0.28rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cinema-quick-reacts .reaction-btn {
+    width: 30px;
+    height: 28px;
+    font-size: 0.95rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+}
+
+.party-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-close-btn:hover {
+    background: rgba(255, 0, 128, 0.35);
+}
+
+.party-auditorium-stage.lights-off {
+    background: #020205;
+}
+
+.party-auditorium-stage.lights-off .cinema-wall-panel,
+.party-auditorium-stage.lights-off .cinema-ceiling-glow {
+    opacity: 0.15;
+}
+
+.cinema-ceiling-glow {
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 45px;
+    background: radial-gradient(ellipse at top, rgba(0, 242, 254, 0.22), transparent 75%);
+    pointer-events: none;
+}
+
+.cinema-wall-panel {
+    position: absolute;
+    top: 8%;
+    bottom: 18%;
+    width: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+
+.cinema-wall-panel.left { left: 6px; }
+.cinema-wall-panel.right { right: 6px; }
+
+.wall-sconce {
+    width: 7px;
+    height: 48px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255, 0, 128, 0.75), rgba(121, 40, 202, 0.25));
+    box-shadow: 0 0 22px rgba(255, 0, 128, 0.45);
+}
+
+.cinema-aisle-lights {
+    position: absolute;
+    bottom: 42px;
+    width: 3px;
+    height: 110px;
+    background: repeating-linear-gradient(
+        to top,
+        rgba(0, 242, 254, 0.75) 0 6px,
+        transparent 6px 22px
+    );
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.cinema-aisle-lights.left {
+    left: 11%;
+    transform: skewX(-16deg);
+}
+
+.cinema-aisle-lights.right {
+    right: 11%;
+    transform: skewX(16deg);
+}
+
+/* Dynamic Seat POV Camera Transform */
+.cinema-pov-camera {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    transform-origin: center center;
+    transform: perspective(1150px)
+        translateX(var(--pov-shift-x, 0%))
+        rotateY(var(--pov-rotate-y, 0deg))
+        rotateX(var(--pov-rotate-x, 0deg))
+        scale(var(--pov-scale, 1));
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.party-cinema-workspace.focus-screen .cinema-pov-camera {
+    max-width: 1120px;
+    transform: none !important;
+}
+
+.party-cinema-workspace.focus-screen .cinema-foreground-rows {
+    display: none;
+}
+
+.cinema-screen-ambient {
+    position: absolute;
+    inset: -16px;
+    background: radial-gradient(ellipse at center, rgba(0, 242, 254, 0.16), rgba(255, 0, 128, 0.12), transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cinema-big-screen-frame {
+    position: relative;
+    z-index: 2;
+    border-radius: 12px;
+    padding: 8px;
+    background: linear-gradient(180deg, #1b2234 0%, #0a0d16 100%);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 22px 65px rgba(0, 0, 0, 0.9), 0 0 42px rgba(0, 242, 254, 0.18);
+}
+
+.cinema-screen-curtain {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 14px;
+    background: repeating-linear-gradient(90deg, #2b0718 0 4px, #4d0a29 4px 7px);
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.cinema-screen-curtain.left { left: 8px; border-radius: 6px 0 0 6px; }
+.cinema-screen-curtain.right { right: 8px; border-radius: 0 6px 6px 0; }
+
+.cinema-screen-aspect {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.cinema-screen-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+/* Foreground Cinema Seat Rows (in front of the viewer's seat) */
+.cinema-foreground-rows {
+    position: relative;
+    z-index: 4;
+    margin-top: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    pointer-events: none;
+}
+
+.front-row-floor-hint {
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.38);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 0;
+}
+
+.fg-seat-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    justify-content: center;
+}
+
+.fg-seat-row.depth-3 { transform: scale(0.84); opacity: 0.55; }
+.fg-seat-row.depth-2 { transform: scale(0.92); opacity: 0.76; }
+.fg-seat-row.depth-1 { transform: scale(1.02); opacity: 0.94; }
+
+.fg-row-tag {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: rgba(0, 242, 254, 0.55);
+    width: 14px;
+    text-align: center;
+}
+
+.fg-aisle {
+    width: 22px;
+}
+
+.fg-seat {
+    position: relative;
+    width: 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.fg-seat-back {
+    width: 32px;
+    height: 22px;
+    border-radius: 9px 9px 2px 2px;
+    background: linear-gradient(180deg, #27152e 0%, #140b18 100%);
+    border-top: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.65);
+}
+
+.fg-friend-head {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: #06080d;
+    font-size: 0.62rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: -4px;
+    z-index: 2;
+    border: 2px solid #090d16;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+.cinema-audience-bar {
+    position: relative;
+    z-index: 5;
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.audience-seat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.audience-seat-pill.is-me {
+    background: rgba(255, 0, 128, 0.18);
+    border: 1px solid rgba(255, 0, 128, 0.45);
+    color: #fff;
+}
+
+.audience-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* Floating Emoji Reactions */
+.party-reaction-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 8;
+}
+
+.floating-party-reaction {
+    position: absolute;
+    bottom: 18%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    animation: floatReactionUp 2.5s ease-out forwards;
+}
+
+.floating-party-reaction .react-emoji {
+    font-size: 1.9rem;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+}
+
+.floating-party-reaction .react-name {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
+    background: rgba(6, 8, 13, 0.82);
+    color: #fff;
+}
+
+@keyframes floatReactionUp {
+    0% {
+        transform: translateY(0) scale(0.7);
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(-20px) scale(1.1);
+    }
+    100% {
+        transform: translateY(-220px) scale(0.95);
+        opacity: 0;
+    }
+}
+
+/* Live Party Chat Sidebar */
+.party-chat-panel {
+    display: flex;
+    flex-direction: column;
+    background: rgba(11, 15, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--radius-lg);
+    height: clamp(540px, 72vh, 720px);
+    overflow: hidden;
+}
+
+.party-chat-header {
+    padding: 0.95rem 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.party-chat-header h4 {
+    font-family: var(--font-heading);
+    font-size: 0.98rem;
+    margin: 0 0 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.party-chat-header h4 i {
+    color: #ff0080;
+}
+
+.chat-online-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.party-reaction-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.85rem;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.reaction-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    width: 38px;
+    height: 34px;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.reaction-btn:hover {
+    transform: scale(1.16);
+    background: rgba(255, 0, 128, 0.25);
+}
+
+.party-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.chat-msg.system {
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+}
+
+.chat-msg.reaction {
+    font-size: 0.76rem;
+    color: #f9a8d4;
+}
+
+.chat-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.chat-msg.mine {
+    align-items: flex-end;
+}
+
+.chat-sender {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 0.18rem;
+}
+
+.chat-bubble {
+    padding: 0.5rem 0.78rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    max-width: 88%;
+    word-break: break-word;
+}
+
+.chat-msg.mine .chat-bubble {
+    background: linear-gradient(135deg, #7928ca, #ff0080);
+}
+
+.party-chat-form {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(6, 8, 13, 0.8);
+}
+
+.party-chat-form input {
+    flex: 1;
+    padding: 0.58rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.84rem;
+    outline: none;
+}
+
+.party-chat-form input:focus {
+    border-color: #ff0080;
+}
+
+/* Watch Party Responsive Adjustments */
+@media (max-width: 1024px) {
+    .party-setup-grid,
+    .party-booking-layout,
+    .party-cinema-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .party-movie-picker-grid {
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        max-height: 400px;
+    }
+
+    .party-server-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .party-server-bar::-webkit-scrollbar,
+    .party-server-pills::-webkit-scrollbar,
+    .cinema-topbar-right::-webkit-scrollbar,
+    .cinema-audience-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .party-server-pills {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+    }
+
+    .party-server-role-note {
+        flex-shrink: 0;
+    }
+
+    .party-auditorium-stage.cinema3d-stage {
+        height: clamp(440px, 58vh, 560px);
+        min-height: 420px;
+        padding: 0;
+    }
+
+    .party-chat-panel {
+        height: 360px;
+    }
+}
+
+@media (max-width: 768px) {
+    .party-stage {
+        padding-top: 0.9rem;
+        padding-bottom: 2rem;
+    }
+
+    .live-choice-modal-container {
+        padding: 1.35rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .live-choice-grid,
+    .party-join-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .live-choice-card {
+        padding: 1.2rem;
+    }
+
+    .party-hero-banner {
+        padding: 1.35rem 1rem;
+        margin-bottom: 1.15rem;
+    }
+
+    .party-mode-tabs {
+        width: 100%;
+        display: flex;
+    }
+
+    .party-mode-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.82rem;
+    }
+
+    .party-form-card,
+    .party-picker-card,
+    .party-seatmap-card,
+    .party-seat-preview-card,
+    .party-join-card {
+        padding: 1.1rem;
+    }
+
+    .party-movie-search-box {
+        max-width: 100%;
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .party-movie-picker-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+        max-height: 340px;
+    }
+
+    .party-room-topbar {
+        padding: 0.85rem 1rem;
+        gap: 0.65rem;
+    }
+
+    .party-room-topbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .cinema-seat-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 0.62rem;
+    }
+
+    .seat-row-items {
+        gap: 0.25rem;
+    }
+
+    .seat-aisle-gap {
+        width: 10px;
+    }
+
+    .mini-auditorium-stage {
+        height: 165px;
+    }
+
+    .mini-pov-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+        padding: 0.6rem 0.85rem;
+    }
+
+    .cinema-hall-topbar {
+        gap: 0.55rem;
+    }
+
+    .cinema-topbar-left {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .cinema-topbar-right {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.2rem;
+        scrollbar-width: none;
+    }
+
+    .cinema-topbar-right > * {
+        flex-shrink: 0;
+    }
+
+    .party-server-bar {
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .party-server-bar .servers-label {
+        display: none;
+    }
+
+    /* Portrait-friendly tall cinema hall on mobile phones (matches View from F6 look) */
+    .party-auditorium-stage.cinema3d-stage {
+        height: clamp(410px, 60vh, 520px);
+        min-height: 390px;
+        padding: 0;
+    }
+
+    .cinema-hud-bar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .cinema-hud-back,
+    .cinema-hud-chat-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .cinema-hud-seat-pill {
+        padding: 0.34rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .cinema-bottom-hud {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        gap: 0.45rem;
+    }
+
+    .cinema-bottom-hud .cinema-audience-bar {
+        flex: 1;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .audience-seat-pill {
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        padding: 0.18rem 0.5rem;
+    }
+
+    .cinema-quick-reacts {
+        flex-shrink: 0;
+        padding: 0.2rem 0.35rem;
+        gap: 0.2rem;
+    }
+
+    .cinema-quick-reacts .reaction-btn {
+        width: 26px;
+        height: 24px;
+        font-size: 0.85rem;
+    }
+
+    .party-chat-panel {
+        height: 320px;
+    }
+}
+
+@media (max-width: 480px) {
+    .party-movie-picker-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .cinema-seat-row {
+        gap: 0.35rem;
+    }
+
+    .seat-row-label {
+        width: 14px;
+        font-size: 0.68rem;
+    }
+
+    .cinema-seat-btn {
+        width: 23px;
+        height: 23px;
+        font-size: 0.58rem;
+        border-bottom-width: 3px;
+    }
+
+    .seat-row-items {
+        gap: 3px;
+    }
+
+    .seat-aisle-gap {
+        width: 7px;
+    }
+
+    .party-auditorium-stage.cinema3d-stage {
+        height: clamp(390px, 58vh, 480px);
+        min-height: 370px;
+    }
+}

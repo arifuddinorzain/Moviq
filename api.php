@@ -16,6 +16,81 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/config.php';
 
+/**
+ * Watch Party Storage Helpers
+ */
+function party_rooms_dir() {
+    $dir = CACHE_DIR . '/party_rooms';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    return $dir;
+}
+
+function party_clean_code($code) {
+    return preg_replace('/[^A-Z0-9]/', '', strtoupper(trim((string)$code)));
+}
+
+function party_get_input() {
+    $raw = @file_get_contents('php://input');
+    $json = $raw ? json_decode($raw, true) : null;
+    if (!is_array($json)) {
+        $json = [];
+    }
+    return array_merge($_GET, $_POST, $json);
+}
+
+function party_generate_code($length = 6) {
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $code = '';
+    for ($i = 0; $i < $length; $i++) {
+        $code .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+    return $code;
+}
+
+function party_load_room($code) {
+    $clean = party_clean_code($code);
+    if (strlen($clean) < 4) return null;
+    $file = party_rooms_dir() . '/' . $clean . '.json';
+    if (!file_exists($file)) return null;
+
+    $raw = @file_get_contents($file);
+    $room = $raw ? json_decode($raw, true) : null;
+    if (!is_array($room)) return null;
+
+    // Expire room after 12 hours of inactivity
+    if (time() - ($room['updatedAt'] ?? $room['createdAt'] ?? 0) > 43200) {
+        @unlink($file);
+        return null;
+    }
+
+    // Prune inactive seated users (> 30 min without heartbeat)
+    if (!empty($room['seats']) && is_array($room['seats'])) {
+        $cutoff = time() - 1800;
+        $changed = false;
+        foreach ($room['seats'] as $seatId => $seatInfo) {
+            if (($seatInfo['lastSeen'] ?? 0) < $cutoff) {
+                unset($room['seats'][$seatId]);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            party_save_room($room);
+        }
+    }
+
+    return $room;
+}
+
+function party_save_room($room) {
+    if (empty($room['code'])) return false;
+    $clean = party_clean_code($room['code']);
+    $room['updatedAt'] = time();
+    $file = party_rooms_dir() . '/' . $clean . '.json';
+    return @file_put_contents($file, json_encode($room, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
+}
+
 $action = isset($_GET['action']) ? trim($_GET['action']) : '';
 $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -304,6 +379,317 @@ try {
             unset($ch);
             $response['success'] = true;
             $response['data'] = $channels;
+            break;
+
+        case 'party_create':
+            $in = party_get_input();
+            $hostName = trim((string)($in['hostName'] ?? 'Host'));
+            if ($hostName === '') $hostName = 'Host';
+            $hostName = mb_substr($hostName, 0, 24);
+            $hostId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? 'host_' . bin2hex(random_bytes(4))));
+            $mediaId = (int)($in['mediaId'] ?? 0);
+            $mediaType = (($in['mediaType'] ?? 'movie') === 'tv') ? 'tv' : 'movie';
+
+            if ($mediaId <= 0) {
+                $response['error'] = 'Please select a movie or TV show first.';
+                break;
+            }
+
+            // Fetch canonical metadata + trailer from TMDB
+            $tmdb = tmdb_request("/{$mediaType}/{$mediaId}", ['append_to_response' => 'videos'], 3600);
+            $title = trim((string)($in['title'] ?? ($tmdb['title'] ?? $tmdb['name'] ?? 'Movie Night')));
+            $trailerKey = null;
+            if (!empty($tmdb['videos']['results'])) {
+                foreach ($tmdb['videos']['results'] as $v) {
+                    if ($v['site'] === 'YouTube' && in_array($v['type'], ['Trailer', 'Teaser', 'Clip'])) {
+                        $trailerKey = $v['key'];
+                        if ($v['type'] === 'Trailer') break;
+                    }
+                }
+            }
+
+            $code = party_generate_code(6);
+            while (file_exists(party_rooms_dir() . '/' . $code . '.json')) {
+                $code = party_generate_code(6);
+            }
+
+            $roomName = trim((string)($in['roomName'] ?? ''));
+            if ($roomName === '') {
+                $roomName = $title . ' Watch Party';
+            }
+
+            $room = [
+                'code' => $code,
+                'roomName' => mb_substr($roomName, 0, 60),
+                'hostId' => $hostId,
+                'hostName' => $hostName,
+                'createdAt' => time(),
+                'updatedAt' => time(),
+                'server' => 'vidlink',
+                'season' => max(1, (int)($in['season'] ?? 1)),
+                'episode' => max(1, (int)($in['episode'] ?? 1)),
+                'media' => [
+                    'id' => $mediaId,
+                    'type' => $mediaType,
+                    'title' => $title,
+                    'poster_path' => $tmdb['poster_path'] ?? ($in['posterPath'] ?? ''),
+                    'backdrop_path' => $tmdb['backdrop_path'] ?? ($in['backdropPath'] ?? ''),
+                    'release_date' => $tmdb['release_date'] ?? ($tmdb['first_air_date'] ?? ''),
+                    'vote_average' => $tmdb['vote_average'] ?? 0,
+                    'overview' => $tmdb['overview'] ?? '',
+                    'trailer_key' => $trailerKey
+                ],
+                'seats' => new stdClass(),
+                'messages' => [
+                    [
+                        'id' => uniqid('msg_', true),
+                        'userId' => 'system',
+                        'name' => 'Moviq Cinema',
+                        'text' => "🍿 {$hostName} created room {$code} for \"{$title}\". Pick a seat!",
+                        'type' => 'system',
+                        'ts' => time()
+                    ]
+                ]
+            ];
+
+            // Convert empty stdClass after saving/reloading uniformly as array
+            $room['seats'] = [];
+            party_save_room($room);
+            $response['success'] = true;
+            $response['data'] = $room;
+            break;
+
+        case 'party_get':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $room = party_load_room($code);
+
+            // Auto-rehydrate shared link room if serverless instance has empty /tmp
+            if (!$room && $code !== '' && !empty($in['m'])) {
+                $mId = (int)$in['m'];
+                $mType = (($in['t'] ?? 'movie') === 'tv') ? 'tv' : 'movie';
+                if ($mId > 0) {
+                    $tmdb = tmdb_request("/{$mType}/{$mId}", ['append_to_response' => 'videos'], 3600);
+                    if ($tmdb) {
+                        $trailerKey = null;
+                        if (!empty($tmdb['videos']['results'])) {
+                            foreach ($tmdb['videos']['results'] as $v) {
+                                if ($v['site'] === 'YouTube' && in_array($v['type'], ['Trailer', 'Teaser', 'Clip'])) {
+                                    $trailerKey = $v['key'];
+                                    if ($v['type'] === 'Trailer') break;
+                                }
+                            }
+                        }
+                        $mTitle = $tmdb['title'] ?? $tmdb['name'] ?? 'Movie Night';
+                        $room = [
+                            'code' => $code,
+                            'roomName' => $mTitle . ' Watch Party',
+                            'hostId' => 'shared',
+                            'hostName' => 'Friend',
+                            'createdAt' => time(),
+                            'updatedAt' => time(),
+                            'server' => 'vidlink',
+                            'season' => 1,
+                            'episode' => 1,
+                            'media' => [
+                                'id' => $mId,
+                                'type' => $mType,
+                                'title' => $mTitle,
+                                'poster_path' => $tmdb['poster_path'] ?? '',
+                                'backdrop_path' => $tmdb['backdrop_path'] ?? '',
+                                'release_date' => $tmdb['release_date'] ?? ($tmdb['first_air_date'] ?? ''),
+                                'vote_average' => $tmdb['vote_average'] ?? 0,
+                                'overview' => $tmdb['overview'] ?? '',
+                                'trailer_key' => $trailerKey
+                            ],
+                            'seats' => [],
+                            'messages' => [
+                                [
+                                    'id' => uniqid('msg_', true),
+                                    'userId' => 'system',
+                                    'name' => 'Moviq Cinema',
+                                    'text' => "🎬 Joined Watch Party room {$code} for \"{$mTitle}\". Pick your seat!",
+                                    'type' => 'system',
+                                    'ts' => time()
+                                ]
+                            ]
+                        ];
+                        party_save_room($room);
+                    }
+                }
+            }
+
+            if ($room) {
+                if (!empty($in['userId']) && !empty($room['seats'])) {
+                    $now = time();
+                    foreach ($room['seats'] as $sId => $sInfo) {
+                        if (($sInfo['userId'] ?? '') === $in['userId']) {
+                            // Throttle disk writes on polling heartbeats to once every 30s
+                            if ($now - ($sInfo['lastSeen'] ?? 0) >= 30) {
+                                $room['seats'][$sId]['lastSeen'] = $now;
+                                party_save_room($room);
+                            }
+                            break;
+                        }
+                    }
+                }
+                $response['success'] = true;
+                $response['data'] = $room;
+            } else {
+                $response['error'] = 'Watch Party room not found or expired.';
+            }
+            break;
+
+        case 'party_seat':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $seatId = strtoupper(trim((string)($in['seatId'] ?? '')));
+            $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            $name = mb_substr(trim((string)($in['name'] ?? 'Guest')), 0, 24) ?: 'Guest';
+            $avatarColor = preg_replace('/[^#a-fA-F0-9]/', '', (string)($in['avatarColor'] ?? '#ff0080')) ?: '#ff0080';
+
+            $room = party_load_room($code);
+            if (!$room) {
+                $response['error'] = 'Watch Party room not found.';
+                break;
+            }
+            if (!preg_match('/^[A-F](?:[1-9]|10)$/', $seatId) || $userId === '') {
+                $response['error'] = 'Invalid seat or user.';
+                break;
+            }
+
+            if (!isset($room['seats']) || !is_array($room['seats'])) {
+                $room['seats'] = [];
+            }
+
+            if (isset($room['seats'][$seatId]) && ($room['seats'][$seatId]['userId'] ?? '') !== $userId) {
+                $takenBy = $room['seats'][$seatId]['name'] ?? 'another friend';
+                $response['error'] = "Seat {$seatId} is already taken by {$takenBy}. Please pick another seat!";
+                break;
+            }
+
+            $prevSeat = null;
+            foreach ($room['seats'] as $existingSeat => $info) {
+                if (($info['userId'] ?? '') === $userId) {
+                    $prevSeat = $existingSeat;
+                    unset($room['seats'][$existingSeat]);
+                }
+            }
+
+            $rowLetter = substr($seatId, 0, 1);
+            $colNum = (int)substr($seatId, 1);
+            $room['seats'][$seatId] = [
+                'seatId' => $seatId,
+                'row' => $rowLetter,
+                'col' => $colNum,
+                'userId' => $userId,
+                'name' => $name,
+                'avatarColor' => $avatarColor,
+                'joinedAt' => time(),
+                'lastSeen' => time()
+            ];
+
+            if ($prevSeat !== $seatId) {
+                $room['messages'][] = [
+                    'id' => uniqid('msg_', true),
+                    'userId' => 'system',
+                    'name' => 'Moviq Cinema',
+                    'text' => $prevSeat
+                        ? "💺 {$name} moved from seat {$prevSeat} to {$seatId}."
+                        : "💺 {$name} took seat {$seatId}.",
+                    'type' => 'system',
+                    'ts' => time()
+                ];
+                $room['messages'] = array_slice($room['messages'], -60);
+            }
+
+            party_save_room($room);
+            $response['success'] = true;
+            $response['data'] = $room;
+            break;
+
+        case 'party_leave_seat':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            $room = party_load_room($code);
+            if ($room && !empty($room['seats']) && $userId !== '') {
+                foreach ($room['seats'] as $sId => $sInfo) {
+                    if (($sInfo['userId'] ?? '') === $userId) {
+                        unset($room['seats'][$sId]);
+                    }
+                }
+                party_save_room($room);
+            }
+            $response['success'] = true;
+            $response['data'] = $room;
+            break;
+
+        case 'party_chat':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            $name = mb_substr(trim((string)($in['name'] ?? 'Guest')), 0, 24) ?: 'Guest';
+            $text = mb_substr(trim((string)($in['text'] ?? '')), 0, 240);
+            $msgType = (($in['type'] ?? 'chat') === 'reaction') ? 'reaction' : 'chat';
+
+            $room = party_load_room($code);
+            if (!$room) {
+                $response['error'] = 'Watch Party room not found.';
+                break;
+            }
+            if ($text === '') {
+                $response['error'] = 'Message cannot be empty.';
+                break;
+            }
+
+            $room['messages'][] = [
+                'id' => uniqid('msg_', true),
+                'userId' => $userId ?: 'guest',
+                'name' => $name,
+                'text' => $text,
+                'type' => $msgType,
+                'ts' => time()
+            ];
+            $room['messages'] = array_slice($room['messages'], -60);
+            party_save_room($room);
+            $response['success'] = true;
+            $response['data'] = $room;
+            break;
+
+        case 'party_update_server':
+            $in = party_get_input();
+            $code = party_clean_code($in['code'] ?? '');
+            $userId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($in['userId'] ?? ''));
+            $server = trim((string)($in['server'] ?? 'vidlink'));
+            if (!in_array($server, ['vidlink', 'vidfast', 'embedsu', 'vidsrc', 'trailer'])) {
+                $server = 'vidlink';
+            }
+            $room = party_load_room($code);
+            if (!$room) {
+                $response['error'] = 'Room not found.';
+                break;
+            }
+            if ($userId === '' || ($room['hostId'] ?? '') !== $userId) {
+                $response['error'] = 'Only the room creator can change the stream server.';
+                break;
+            }
+            if (($room['server'] ?? 'vidlink') !== $server) {
+                $room['server'] = $server;
+                $hostLabel = $room['hostName'] ?? 'Host';
+                $room['messages'][] = [
+                    'id' => uniqid('msg_', true),
+                    'userId' => 'system',
+                    'name' => 'Moviq Cinema',
+                    'text' => "📡 {$hostLabel} switched stream source to " . strtoupper($server) . ".",
+                    'type' => 'system',
+                    'ts' => time()
+                ];
+                $room['messages'] = array_slice($room['messages'], -60);
+                party_save_room($room);
+            }
+            $response['success'] = true;
+            $response['data'] = $room;
             break;
 
         default:

@@ -25,7 +25,7 @@
                 <i class="fa-solid fa-tv"></i>
                 <span>Series</span>
             </a>
-            <a href="#livetv" class="nav-link nav-livetv-link" data-nav="livetv">
+            <a href="#livetv" class="nav-link nav-livetv-link" id="navLiveChoiceBtn" data-nav="livetv" aria-haspopup="dialog">
                 <i class="fa-solid fa-tower-broadcast"></i>
                 <span>Live</span>
                 <span class="live-dot-beacon"></span>
@@ -157,10 +157,10 @@
             <i class="fa-solid fa-tv"></i>
             <span>TV Shows</span>
         </a>
-        <a href="#livetv" class="mobile-nav-item" data-nav="livetv">
+        <a href="#livetv" class="mobile-nav-item" id="mobileLiveChoiceBtn" data-nav="livetv">
             <i class="fa-solid fa-tower-broadcast"></i>
-            <span>Live TV</span>
-            <span class="mobile-live-badge">LIVE</span>
+            <span>Live & Watch Party</span>
+            <span class="mobile-live-badge">2 MODES</span>
         </a>
         <a href="#explore" class="mobile-nav-item" data-nav="explore">
             <i class="fa-solid fa-compass"></i>

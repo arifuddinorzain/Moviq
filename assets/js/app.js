@@ -45,17 +45,29 @@ const App = {
         this.initWatchlistSync();
         this.initCoinSystem();
         this.initVipState();
+        if (window.WatchParty) WatchParty.init();
 
-        // Start genres fetch without blocking above-the-fold hero & trending shelves
+        // Start genres fetch in background
         this.genresPromise = this.loadGenres();
+        this.homeLoaded = false;
 
         if (!this.isWatchPage) {
             this.initRouter();
-            this.loadHeroSlider();
-            this.loadHomeShelves();
+            const initialRoute = (window.location.hash.substring(1).split('?')[0]) || 'home';
+            // Defer loading home hero & shelves when opening directly into #party or another sub-view
+            if (initialRoute === 'home' || initialRoute.startsWith('movie/') || initialRoute.startsWith('tv/')) {
+                this.ensureHomeLoaded();
+            }
         } else {
             await this.genresPromise;
         }
+    },
+
+    ensureHomeLoaded() {
+        if (this.homeLoaded) return;
+        this.homeLoaded = true;
+        this.loadHeroSlider();
+        this.loadHomeShelves();
     },
 
     /**
@@ -667,7 +679,8 @@ const App = {
     handleRouting() {
         if (this.isWatchPage) {
             const explicitHash = window.location.hash.substring(1);
-            if (explicitHash && ['home', 'movies', 'tv', 'livetv', 'trending', 'explore', 'watchlist'].includes(explicitHash)) {
+            const routeName = explicitHash.split('?')[0];
+            if (routeName && ['home', 'movies', 'tv', 'livetv', 'party', 'trending', 'explore', 'watchlist'].includes(routeName)) {
                 window.location.href = 'index.php#' + explicitHash;
             }
             return;
@@ -700,6 +713,10 @@ const App = {
             case 'livetv':
                 this.switchView('livetv');
                 this.loadLiveTvView();
+                break;
+            case 'party':
+                this.switchView('party');
+                if (window.WatchParty) WatchParty.onEnterPartyView(params);
                 break;
             case 'trending':
                 this.switchView('explore');
@@ -749,8 +766,15 @@ const App = {
             const video = document.getElementById('liveTvVideoPlayer');
             if (video) video.pause();
         }
+        if (this.currentView === 'party' && viewName !== 'party' && window.WatchParty) {
+            WatchParty.onLeavePartyView();
+        }
 
         this.currentView = viewName;
+
+        if (viewName === 'home' && !this.isWatchPage) {
+            this.ensureHomeLoaded();
+        }
 
         // Hide all views, activate target
         document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
@@ -759,12 +783,13 @@ const App = {
             targetView.classList.add('active');
         }
 
-        // Update nav active states
+        // Update nav active states (highlight Live button for both livetv and party)
+        const navHighlight = viewName === 'party' ? 'livetv' : viewName;
         document.querySelectorAll('.nav-link').forEach(link => {
-            link.classList.toggle('active', link.dataset.nav === viewName);
+            link.classList.toggle('active', link.dataset.nav === navHighlight);
         });
         document.querySelectorAll('.mobile-nav-item').forEach(item => {
-            item.classList.toggle('active', item.dataset.nav === viewName);
+            item.classList.toggle('active', item.dataset.nav === navHighlight);
         });
 
         // Scroll to top
@@ -2287,6 +2312,7 @@ const App = {
         this.closeDailyDiceModal();
         this.closeCoinPerksModal();
         this.closeSurpriseMysteryModal();
+        if (window.WatchParty) WatchParty.closeLiveChoiceModal();
         this.closeAutocomplete();
         const mobileDrawer = document.getElementById('mobileDrawer');
         if (mobileDrawer) mobileDrawer.classList.remove('open');

@@ -79,6 +79,8 @@
 <script defer src="assets/js/api.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/api.js') ? filemtime(__DIR__ . '/../assets/js/api.js') : time(); ?>"></script>
 <script defer src="assets/js/watchlist.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/watchlist.js') ? filemtime(__DIR__ . '/../assets/js/watchlist.js') : time(); ?>"></script>
 <script defer src="assets/js/coinSystem.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/coinSystem.js') ? filemtime(__DIR__ . '/../assets/js/coinSystem.js') : time(); ?>"></script>
+<script defer src="assets/js/cinema3d.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/cinema3d.js') ? filemtime(__DIR__ . '/../assets/js/cinema3d.js') : time(); ?>"></script>
+<script defer src="assets/js/party.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/party.js') ? filemtime(__DIR__ . '/../assets/js/party.js') : time(); ?>"></script>
 <script defer src="assets/js/app.js?v=<?php echo file_exists(__DIR__ . '/../assets/js/app.js') ? filemtime(__DIR__ . '/../assets/js/app.js') : time(); ?>"></script>
 </body>
 </html>

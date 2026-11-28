@@ -520,6 +520,333 @@ require_once __DIR__ . '/includes/navbar.php';
     </div>
 
     <!-- ========================================================
+         VIEW: WATCH PARTY CINEMA ROOM (CREATE, PICK SEAT, POV)
+    ======================================================== -->
+    <div class="view-section" id="partyView">
+        <div class="section-container">
+
+            <!-- STEP 1: CHOOSE MOVIE & CREATE / JOIN PARTY ROOM -->
+            <div class="party-stage active" id="partyStageSetup">
+                <div class="party-hero-banner">
+                    <div class="party-hero-badge">
+                        <i class="fa-solid fa-couch"></i>
+                        <span>VIRTUAL 3D CINEMA WATCH PARTY</span>
+                    </div>
+                    <h1 class="page-main-heading">Watch Movies Together With Friends</h1>
+                    <p class="page-subheading">Pick your favorite movie, create a virtual cinema room, share the invite link with friends anywhere, choose your theater seats &amp; watch from your seat's 3D perspective!</p>
+
+                    <div class="party-mode-tabs" id="partyModeTabs">
+                        <button type="button" class="party-mode-tab active" data-party-tab="create">
+                            <i class="fa-solid fa-plus-circle"></i> Create New Room
+                        </button>
+                        <button type="button" class="party-mode-tab" data-party-tab="join">
+                            <i class="fa-solid fa-ticket"></i> Join Friend's Room
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Create Room Panel -->
+                <div class="party-setup-panel active" id="partyCreatePanel">
+                    <div class="party-setup-grid">
+                        <!-- Left: Room Details & Selected Movie -->
+                        <div class="party-form-card">
+                            <h3 class="party-card-heading"><i class="fa-solid fa-clapperboard"></i> 1. Room Settings</h3>
+                            <div class="party-form-group">
+                                <label for="partyHostNameInput">Your Name</label>
+                                <input type="text" id="partyHostNameInput" class="party-input" placeholder="e.g. Arif" maxlength="24">
+                            </div>
+                            <div class="party-form-group">
+                                <label for="partyRoomNameInput">Room Name (Optional)</label>
+                                <input type="text" id="partyRoomNameInput" class="party-input" placeholder="e.g. Friday Movie Night" maxlength="60">
+                            </div>
+
+                            <div class="party-selected-movie-box" id="partySelectedMovieBox">
+                                <div class="selected-empty-state" id="partySelectedEmpty">
+                                    <i class="fa-solid fa-film"></i>
+                                    <p>Select a movie or TV series on the right to screen in your party room.</p>
+                                </div>
+                                <div class="selected-movie-preview" id="partySelectedPreview" style="display: none;">
+                                    <img id="partySelectedPoster" src="" alt="Selected Poster">
+                                    <div class="selected-movie-meta">
+                                        <span class="selected-badge" id="partySelectedType">MOVIE</span>
+                                        <h4 id="partySelectedTitle">Movie Title</h4>
+                                        <span id="partySelectedYear" class="selected-sub">2026 &bull; ⭐ 8.5</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-gradient btn-lg party-create-btn" id="partyCreateRoomBtn" disabled>
+                                <i class="fa-solid fa-couch"></i> <span>Create Party Room &amp; Choose Seat</span>
+                            </button>
+                        </div>
+
+                        <!-- Right: Movie Picker -->
+                        <div class="party-picker-card">
+                            <div class="party-picker-header">
+                                <h3 class="party-card-heading"><i class="fa-solid fa-magnifying-glass"></i> 2. Choose a Movie to Watch</h3>
+                                <div class="party-movie-search-box">
+                                    <i class="fa-solid fa-search"></i>
+                                    <input type="text" id="partyMovieSearchInput" placeholder="Search movie or TV show title..." autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="party-movie-picker-grid" id="partyMoviePickerGrid">
+                                <!-- Populated dynamically with trending / search results -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Join Room Panel -->
+                <div class="party-setup-panel" id="partyJoinPanel">
+                    <div class="party-join-card">
+                        <div class="join-icon-circle"><i class="fa-solid fa-ticket-simple"></i></div>
+                        <h3>Join a Friend's Watch Party</h3>
+                        <p>Enter your name and the 6-character room code shared by your friend to enter the same cinema hall.</p>
+                        <div class="party-join-fields">
+                            <div class="party-form-group">
+                                <label for="partyJoinNameInput">Your Name</label>
+                                <input type="text" id="partyJoinNameInput" class="party-input" placeholder="e.g. Sara" maxlength="24">
+                            </div>
+                            <div class="party-form-group">
+                                <label for="partyJoinCodeInput">Room Code</label>
+                                <input type="text" id="partyJoinCodeInput" class="party-input party-code-input" placeholder="e.g. MVQ729" maxlength="8">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-gradient btn-lg" id="partyJoinRoomBtn">
+                            <i class="fa-solid fa-door-open"></i> <span>Enter Room &amp; Choose Seat</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: CINEMA SEAT SELECTION & LIVE SEAT PREVIEW -->
+            <div class="party-stage" id="partyStageSeats">
+                <div class="party-room-topbar">
+                    <div class="party-room-topbar-left">
+                        <button type="button" class="btn btn-secondary btn-sm" id="partyBackToSetupBtn">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Change Room</span>
+                        </button>
+                        <div class="party-room-meta">
+                            <span class="party-room-name-badge" id="partySeatRoomName">Watch Party</span>
+                            <h2 class="party-room-movie-title" id="partySeatMovieTitle">Loading movie...</h2>
+                        </div>
+                    </div>
+                    <div class="party-room-topbar-right">
+                        <div class="party-code-chip" title="Room Code">
+                            <span>Code:</span> <strong id="partyRoomCodeDisplay">------</strong>
+                        </div>
+                        <button type="button" class="btn btn-gradient btn-sm" id="partyCopyInviteBtn">
+                            <i class="fa-solid fa-share-nodes"></i> <span>Invite Friends (Copy Link)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="party-booking-layout">
+                    <!-- Left: Interactive Cinema Hall Seat Map -->
+                    <div class="party-seatmap-card">
+                        <div class="cinema-screen-arc">
+                            <div class="screen-arc-bar"></div>
+                            <span class="screen-arc-label">CINEMA SCREEN &bull; <strong id="partySeatMapScreenTitle">MOVIE</strong></span>
+                        </div>
+
+                        <div class="seat-legend-bar">
+                            <span class="legend-item"><span class="seat-dot available"></span> Available</span>
+                            <span class="legend-item"><span class="seat-dot sweetspot"></span> Sweet Spot</span>
+                            <span class="legend-item"><span class="seat-dot selected"></span> Your Choice</span>
+                            <span class="legend-item"><span class="seat-dot occupied"></span> Friend's Seat</span>
+                        </div>
+
+                        <div class="party-seat-grid" id="partySeatGrid">
+                            <!-- Rows A-F x 10 Seats injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Seat Perspective Preview & Sit CTA -->
+                    <div class="party-seat-preview-card">
+                        <div class="preview-card-header">
+                            <span class="preview-pill"><i class="fa-solid fa-eye"></i> SEAT VIEW PREVIEW</span>
+                            <h3 id="partyPreviewSeatHeading">Choose Your Seat</h3>
+                            <p id="partyPreviewSeatSub">Click any available seat on the cinema map to preview the screen perspective from that seat.</p>
+                        </div>
+
+                        <!-- Mini 3D Cinema POV Preview Box -->
+                        <div class="mini-cinema-pov-box" id="miniCinemaPovBox">
+                            <div class="mini-auditorium-stage" id="miniAuditoriumStage">
+                                <div class="mini-wall-sconce left"></div>
+                                <div class="mini-wall-sconce right"></div>
+                                <div class="mini-screen-frame" id="miniScreenFrame">
+                                    <img id="miniPreviewBackdrop" src="" alt="Screen preview">
+                                    <div class="mini-screen-overlay">
+                                        <i class="fa-solid fa-play"></i>
+                                    </div>
+                                </div>
+                                <div class="mini-front-seats" id="miniFrontSeats">
+                                    <!-- Silhouette seats ahead based on chosen row -->
+                                </div>
+                            </div>
+                            <div class="mini-pov-stats" id="miniPovStats">
+                                <span><i class="fa-solid fa-compass"></i> Angle: <strong id="miniPovAngle">--</strong></span>
+                                <span><i class="fa-solid fa-ruler-horizontal"></i> Distance: <strong id="miniPovDistance">--</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Friends already seated -->
+                        <div class="party-lobby-friends">
+                            <h4><i class="fa-solid fa-users"></i> Friends in Cinema (<span id="partyLobbyCount">0</span>)</h4>
+                            <div class="lobby-friends-chips" id="partyLobbyFriendsList">
+                                <span class="lobby-empty-text">No friends seated yet. Be the first to take a seat!</span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-gradient btn-lg party-sit-btn" id="partyTakeSeatBtn" disabled>
+                            <i class="fa-solid fa-couch"></i> <span>Select a Seat First</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: INSIDE THE 3D CINEMA HALL (SEAT POV + MOVIE SCREEN + CHAT) -->
+            <div class="party-stage" id="partyStageCinema">
+                <div class="cinema-hall-topbar">
+                    <div class="cinema-topbar-left">
+                        <button type="button" class="btn btn-secondary btn-sm" id="partySwitchSeatBtn">
+                            <i class="fa-solid fa-chair"></i> <span>Switch Seat</span>
+                        </button>
+                        <div class="cinema-seat-status-pill" id="partyMySeatBadge">
+                            <i class="fa-solid fa-couch"></i> <span>View from --</span>
+                        </div>
+                        <div class="cinema-title-inline">
+                            <strong id="partyCinemaMovieTitle">Movie</strong>
+                            <span id="partyCinemaAngleBadge" class="angle-chip">3D Cinema POV</span>
+                        </div>
+                    </div>
+
+                    <div class="cinema-topbar-right">
+                        <div class="party-code-chip compact">
+                            <span>Code:</span> <strong id="partyCinemaCode">------</strong>
+                        </div>
+                        <button type="button" class="btn btn-gradient btn-sm" id="partyCinemaCopyLinkBtn">
+                            <i class="fa-solid fa-link"></i> <span>Invite Friends</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="partyRecenterBtn" title="Recenter View on Screen">
+                            <i class="fa-solid fa-crosshairs"></i> <span>Center</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="partyLightsBtn" title="Dim Theater Lights">
+                            <i class="fa-solid fa-lightbulb"></i> <span>Lights</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="partyChatToggleBtn" title="Toggle Party Chat">
+                            <i class="fa-solid fa-comments"></i> <span>Chat (<span id="partyChatToggleCount">1</span>)</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="partyExpandScreenBtn" title="Focus Screen / 3D Seat View">
+                            <i class="fa-solid fa-expand"></i> <span>Focus Screen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Server Switcher Bar -->
+                <div class="party-server-bar" id="partyServerBar">
+                    <span class="servers-label"><i class="fa-solid fa-server"></i> Stream Source:</span>
+                    <div class="party-server-pills" id="partyServerPills">
+                        <button type="button" class="server-pill active" data-server="vidlink"><i class="fa-solid fa-shield-halved"></i> VidLink</button>
+                        <button type="button" class="server-pill" data-server="vidfast"><i class="fa-solid fa-bolt"></i> VidFast</button>
+                        <button type="button" class="server-pill" data-server="embedsu"><i class="fa-solid fa-server"></i> EmbedSU</button>
+                        <button type="button" class="server-pill" data-server="vidsrc"><i class="fa-solid fa-film"></i> VidSrc</button>
+                        <button type="button" class="server-pill" data-server="trailer"><i class="fa-brands fa-youtube"></i> Official Trailer</button>
+                    </div>
+                    <span class="party-server-role-note" id="partyServerRoleNote"></span>
+                </div>
+
+                <!-- Main Full-Width 3D Cinema Auditorium + Slide-over Live Chat -->
+                <div class="party-cinema-workspace chat-collapsed" id="partyCinemaWorkspace">
+                    <!-- Real 3D WebGL Cinema Auditorium Stage -->
+                    <div class="party-auditorium-stage cinema3d-stage" id="partyAuditoriumStage">
+                        <!-- Top Minimal Cinema HUD (matches "View from F6" reference) -->
+                        <div class="cinema-hud-bar">
+                            <button type="button" class="cinema-hud-back" id="partyHudBackBtn" title="Switch Seat">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div class="cinema-hud-seat-pill" id="partyHudSeatPill">
+                                <span class="hud-seat-dot"></span>
+                                <span id="partyHudSeatText">View from --</span>
+                            </div>
+                            <button type="button" class="cinema-hud-chat-btn" id="partyHudChatBtn" title="Party Chat">
+                                <i class="fa-solid fa-comments"></i>
+                            </button>
+                        </div>
+
+                        <!-- Three.js WebGL + CSS3D Viewport -->
+                        <div class="cinema3d-viewport" id="party3dViewport">
+                            <!-- Live Movie Screen DOM Element projected inside 3D Cinema -->
+                            <div class="cinema3d-screen-dom" id="partyScreenDomWrapper">
+                                <iframe
+                                    id="partyMoviePlayerFrame"
+                                    class="cinema-screen-iframe"
+                                    src=""
+                                    allowfullscreen="true"
+                                    webkitallowfullscreen="true"
+                                    mozallowfullscreen="true"
+                                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                                    title="Watch Party Cinema Screen">
+                                </iframe>
+                            </div>
+                        </div>
+
+                        <!-- Floating Emoji Reactions Layer -->
+                        <div class="party-reaction-layer" id="partyReactionLayer"></div>
+
+                        <!-- Bottom Quick Audience & Reaction Strip -->
+                        <div class="cinema-bottom-hud">
+                            <div class="cinema-audience-bar" id="partySeatedFriendsStrip">
+                                <!-- Friend seat badges -->
+                            </div>
+                            <div class="cinema-quick-reacts">
+                                <button type="button" class="reaction-btn" data-emoji="🍿" title="Popcorn">🍿</button>
+                                <button type="button" class="reaction-btn" data-emoji="🔥" title="Fire">🔥</button>
+                                <button type="button" class="reaction-btn" data-emoji="😂" title="Haha">😂</button>
+                                <button type="button" class="reaction-btn" data-emoji="❤️" title="Love">❤️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Party Chat Panel (Collapsible Drawer) -->
+                    <aside class="party-chat-panel" id="partyChatPanel">
+                        <div class="party-chat-header">
+                            <div>
+                                <h4><i class="fa-solid fa-comments"></i> Theater Chat</h4>
+                                <span class="chat-online-count"><span class="live-inner-dot"></span> <span id="partyChatAudienceCount">1</span> in room</span>
+                            </div>
+                            <button type="button" class="chat-close-btn" id="partyChatCloseBtn" aria-label="Close Chat">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="party-reaction-bar">
+                            <button type="button" class="reaction-btn" data-emoji="🍿" title="Popcorn">🍿</button>
+                            <button type="button" class="reaction-btn" data-emoji="🔥" title="Fire">🔥</button>
+                            <button type="button" class="reaction-btn" data-emoji="😂" title="Haha">😂</button>
+                            <button type="button" class="reaction-btn" data-emoji="😱" title="Shocked">😱</button>
+                            <button type="button" class="reaction-btn" data-emoji="❤️" title="Love">❤️</button>
+                            <button type="button" class="reaction-btn" data-emoji="👏" title="Clap">👏</button>
+                        </div>
+
+                        <div class="party-chat-messages" id="partyChatMessages">
+                            <!-- Dynamic chat & system messages -->
+                        </div>
+
+                        <form class="party-chat-form" id="partyChatForm">
+                            <input type="text" id="partyChatInput" placeholder="Message your friends..." maxlength="240" autocomplete="off">
+                            <button type="submit" class="btn btn-gradient btn-sm" aria-label="Send message">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </aside>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================
          VIEW 5: WATCHLIST VIEW
     ======================================================== -->
     <div class="view-section" id="watchlistView">
