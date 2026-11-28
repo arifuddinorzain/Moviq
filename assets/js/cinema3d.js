@@ -24,8 +24,8 @@ const Cinema3D = {
     // Camera state
     targetPos: { x: 0.8, y: 3.98, z: 5.45 },
     currentPos: { x: 0.8, y: 3.98, z: 5.45 },
-    targetLook: { x: 0, y: 4.35, z: -13.5 },
-    currentLook: { x: 0, y: 4.35, z: -13.5 },
+    targetLook: { x: 0, y: 4.55, z: -13.5 },
+    currentLook: { x: 0, y: 4.55, z: -13.5 },
     yawOffset: 0,
     pitchOffset: 0,
     isDragging: false,
@@ -143,11 +143,11 @@ const Cinema3D = {
         this.webglRenderer.domElement.style.pointerEvents = 'none';
         this.container.appendChild(this.webglRenderer.domElement);
 
-        // Mount DOM movie iframe as CSS3DObject at Screen Plane (0, 4.45, -13.5)
+        // Mount DOM movie iframe as CSS3DObject at Screen Plane (0, 4.68, -13.5)
         this.screenDomEl.style.width = '1280px';
         this.screenDomEl.style.height = '720px';
         this.screenCssObject = new THREE.CSS3DObject(this.screenDomEl);
-        this.screenCssObject.position.set(0, 4.45, -13.5);
+        this.screenCssObject.position.set(0, 4.68, -13.5);
         this.screenCssObject.scale.set(0.01083, 0.01083, 0.01083);
         this.cssScene.add(this.screenCssObject);
 
@@ -162,7 +162,7 @@ const Cinema3D = {
             fragmentShader: 'void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0); }'
         });
         const screenCutout = new THREE.Mesh(cutoutGeo, cutoutMat);
-        screenCutout.position.set(0, 4.45, -13.5);
+        screenCutout.position.set(0, 4.68, -13.5);
         this.scene.add(screenCutout);
 
         this.buildTheaterArchitecture(isCompact);
@@ -204,19 +204,19 @@ const Cinema3D = {
 
         // Matte black velvet screen surround
         const topWall = new THREE.Mesh(new THREE.BoxGeometry(19.0, 3.6, 0.45), frameMat);
-        topWall.position.set(0, 10.15, -13.62);
+        topWall.position.set(0, 10.38, -13.62);
         this.scene.add(topWall);
 
         const bottomWall = new THREE.Mesh(new THREE.BoxGeometry(19.0, 2.4, 0.45), frameMat);
-        bottomWall.position.set(0, -0.65, -13.62);
+        bottomWall.position.set(0, -0.42, -13.62);
         this.scene.add(bottomWall);
 
         const leftFrontPillar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 13.0, 0.45), frameMat);
-        leftFrontPillar.position.set(-8.33, 4.45, -13.62);
+        leftFrontPillar.position.set(-8.33, 4.68, -13.62);
         this.scene.add(leftFrontPillar);
 
         const rightFrontPillar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 13.0, 0.45), frameMat);
-        rightFrontPillar.position.set(8.33, 4.45, -13.62);
+        rightFrontPillar.position.set(8.33, 4.68, -13.62);
         this.scene.add(rightFrontPillar);
 
         // Pleated Velvet Theater Curtains (Instanced)
@@ -224,12 +224,12 @@ const Cinema3D = {
         const pleatInst = new THREE.InstancedMesh(pleatGeo, curtainMat, 12);
         let pIdx = 0;
         for (let i = 0; i < 6; i++) {
-            dummy.position.set(-7.05 - i * 0.21, 4.45, -13.32 + (i % 2) * 0.04);
+            dummy.position.set(-7.05 - i * 0.21, 4.68, -13.32 + (i % 2) * 0.04);
             dummy.rotation.set(0, 0, 0);
             dummy.updateMatrix();
             pleatInst.setMatrixAt(pIdx++, dummy.matrix);
 
-            dummy.position.set(7.05 + i * 0.21, 4.45, -13.32 + (i % 2) * 0.04);
+            dummy.position.set(7.05 + i * 0.21, 4.68, -13.32 + (i % 2) * 0.04);
             dummy.updateMatrix();
             pleatInst.setMatrixAt(pIdx++, dummy.matrix);
         }
@@ -238,7 +238,7 @@ const Cinema3D = {
 
         // Stage Skirt
         const stageLip = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.35, 0.65), ribWoodMat);
-        stageLip.position.set(0, 0.38, -13.25);
+        stageLip.position.set(0, 0.60, -13.25);
         this.scene.add(stageLip);
 
         // Left & Right Side Walls
@@ -536,7 +536,7 @@ const Cinema3D = {
     setSeatCamera(seatId, immediate = false) {
         const c = this.getSeatWorldCoords(seatId);
         this.targetPos = { x: c.x, y: c.floorY + 1.28, z: c.z + 0.04 };
-        this.targetLook = { x: 0, y: 4.35, z: -13.5 };
+        this.targetLook = { x: 0, y: 4.55, z: -13.5 };
         this.yawOffset = 0;
         this.pitchOffset = 0;
         this.forceNextFrame = true;
@@ -555,8 +555,8 @@ const Cinema3D = {
 
     setFocusScreen(isFocus, seatId) {
         if (isFocus) {
-            this.targetPos = { x: 0, y: 4.45, z: -4.55 };
-            this.targetLook = { x: 0, y: 4.45, z: -13.5 };
+            this.targetPos = { x: 0, y: 4.68, z: -4.55 };
+            this.targetLook = { x: 0, y: 4.68, z: -13.5 };
             this.yawOffset = 0;
             this.pitchOffset = 0;
             this.forceNextFrame = true;

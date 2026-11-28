@@ -9590,6 +9590,30 @@ body.vip-active .card-play-btn i {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.host-seek-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.host-seek-input {
+    width: 68px;
+    padding: 0.28rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 0.78rem;
+    font-family: monospace;
+    text-align: center;
+    outline: none;
+}
+
+.host-seek-input:focus {
+    border-color: #ff0080;
 }
 
 .party-time-badge {
@@ -10145,6 +10169,8 @@ body.vip-active .card-play-btn i {
 
 /* Live Party Chat Sidebar */
 .party-chat-panel {
+    position: relative;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     background: rgba(11, 15, 26, 0.94);

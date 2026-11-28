@@ -759,6 +759,16 @@ require_once __DIR__ . '/includes/navbar.php';
                             <button type="button" class="btn btn-gradient btn-sm" id="partyHostPlayPauseBtn">
                                 <i class="fa-solid fa-pause"></i> <span>Pause for All</span>
                             </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="partyHostRewindBtn" title="Back 15 seconds">
+                                <i class="fa-solid fa-backward-step"></i> <span>-15s</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="partyHostForwardBtn" title="Forward 15 seconds">
+                                <i class="fa-solid fa-forward-step"></i> <span>+15s</span>
+                            </button>
+                            <form class="host-seek-form" id="partyHostSeekForm" title="Jump to time (e.g. 15:30 or 1:05:00)">
+                                <input type="text" id="partyHostSeekInput" class="host-seek-input" placeholder="MM:SS" maxlength="10" autocomplete="off">
+                                <button type="submit" class="btn btn-secondary btn-sm" title="Jump to timestamp">Go</button>
+                            </form>
                             <span class="party-time-badge" id="partyHostTimeBadge">00:00</span>
                         </div>
                         <!-- Guest Status -->

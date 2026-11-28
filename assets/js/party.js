@@ -276,10 +276,25 @@ const WatchParty = {
         const toggleChatDrawer = (forceOpen = null) => {
             const ws = document.getElementById('partyCinemaWorkspace');
             const toggleBtn = document.getElementById('partyChatToggleBtn');
+            const expandBtn = document.getElementById('partyExpandScreenBtn');
             if (!ws) return;
             const collapsed = forceOpen === true ? false : (forceOpen === false ? true : !ws.classList.contains('chat-collapsed'));
             ws.classList.toggle('chat-collapsed', collapsed);
+            if (!collapsed && ws.classList.contains('focus-screen')) {
+                ws.classList.remove('focus-screen');
+                if (expandBtn) {
+                    expandBtn.classList.remove('active');
+                    expandBtn.innerHTML = '<i class="fa-solid fa-expand"></i> <span>Focus Screen</span>';
+                }
+                if (window.Cinema3D) Cinema3D.setFocusScreen(false, this.mySeatId);
+            }
             if (toggleBtn) toggleBtn.classList.toggle('active', !collapsed);
+            if (!collapsed) {
+                setTimeout(() => {
+                    const chatInput = document.getElementById('partyChatInput');
+                    if (chatInput && !Api.isTabletOrMobile()) chatInput.focus();
+                }, 80);
+            }
             setTimeout(() => {
                 if (window.Cinema3D) Cinema3D.handleResize();
             }, 60);
@@ -346,6 +361,42 @@ const WatchParty = {
                 const currStatus = (this.room.playback && this.room.playback.status) || 'playing';
                 const nextStatus = currStatus === 'paused' ? 'playing' : 'paused';
                 this.sendHostPlayback(nextStatus, this.hostCurrentTime, true, false, true);
+            });
+        }
+
+        // Host Seek Controls (-15s, +15s, Jump to MM:SS / HH:MM:SS)
+        const hostRewindBtn = document.getElementById('partyHostRewindBtn');
+        if (hostRewindBtn) {
+            hostRewindBtn.addEventListener('click', () => {
+                if (!this.room || !this.isHost()) return;
+                const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) - 15));
+                this.hostSeekTo(target);
+            });
+        }
+
+        const hostForwardBtn = document.getElementById('partyHostForwardBtn');
+        if (hostForwardBtn) {
+            hostForwardBtn.addEventListener('click', () => {
+                if (!this.room || !this.isHost()) return;
+                const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) + 15));
+                this.hostSeekTo(target);
+            });
+        }
+
+        const hostSeekForm = document.getElementById('partyHostSeekForm');
+        if (hostSeekForm) {
+            hostSeekForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!this.room || !this.isHost()) return;
+                const input = document.getElementById('partyHostSeekInput');
+                if (!input) return;
+                const sec = this.parseTimeInput(input.value);
+                if (sec === null) {
+                    if (window.App) App.showToast('Enter time like 15:30 or 1:05:00 (or seconds).', 'info');
+                    return;
+                }
+                input.value = '';
+                this.hostSeekTo(sec);
             });
         }
 
@@ -1116,6 +1167,43 @@ const WatchParty = {
         frame.src = this.getEmbedUrl(this.room.media, srv, this.room.season || 1, this.room.episode || 1, startAt);
     },
 
+    parseTimeInput(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return null;
+        if (/^\d+$/.test(str)) {
+            return Math.max(0, parseInt(str, 10));
+        }
+        const parts = str.split(':').map(p => p.trim());
+        if (parts.some(p => !/^\d+$/.test(p))) return null;
+        if (parts.length === 2) {
+            return Math.max(0, parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10));
+        }
+        if (parts.length === 3) {
+            return Math.max(0, parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60 + parseInt(parts[2], 10));
+        }
+        return null;
+    },
+
+    async hostSeekTo(targetSec) {
+        if (!this.room || !this.isHost()) return;
+        const sec = Math.max(0, Math.floor(Number(targetSec) || 0));
+        this.hostCurrentTime = sec;
+
+        const badge = document.getElementById('partyHostTimeBadge');
+        if (badge) badge.textContent = this.formatClock(sec);
+
+        const srv = this.room.server || 'vidlink';
+        if (srv === 'trailer') {
+            this.sendYouTubeCommand('seekTo', [sec, true]);
+            this.sendYouTubeCommand('playVideo');
+        } else {
+            this.updateCinemaPlayer(true, sec);
+        }
+
+        await this.sendHostPlayback('playing', sec, true, true, false);
+        if (window.App) App.showToast(`Jumped to ${this.formatClock(sec)} for everyone.`, 'success');
+    },
+
     formatClock(sec) {
         const s = Math.max(0, Math.floor(Number(sec) || 0));
         const h = Math.floor(s / 3600);
@@ -1316,18 +1404,29 @@ const WatchParty = {
     },
 
     async sendChatOrReaction(text, type = 'chat') {
-        if (!this.room) return;
+        if (!this.room) {
+            if (window.App) App.showToast('Join or create a room first.', 'info');
+            return;
+        }
+        const uid = this.ensureUserId();
+        const senderName = this.userName || 'Guest';
+
         const res = await Api.post('party_chat', {
             code: this.room.code,
-            userId: this.userId,
-            name: this.userName || 'Guest',
+            userId: uid,
+            name: senderName,
             text,
-            type
+            type,
+            m: this.room.media ? this.room.media.id : '',
+            t: this.room.media ? this.room.media.type : 'movie',
+            hostClaim: this.didICreateRoom(this.room.code) ? 1 : 0
         });
 
-        if (res && res.success && res.data) {
-            this.applyRoomUpdate(res.data);
+        if (!res || !res.success || !res.data) {
+            if (window.App) App.showToast((res && res.error) || 'Failed to send message. Please try again.', 'info');
+            return;
         }
+        this.applyRoomUpdate(res.data);
     },
 
     renderChatMessages() {
