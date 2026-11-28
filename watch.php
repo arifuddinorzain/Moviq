@@ -469,9 +469,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusText.innerHTML = '<span>Reloading video stream...</span>';
                 statusOverlay.style.display = 'flex';
             }
-            iframe.src = '';
-            setTimeout(() => { 
-                iframe.src = currentSrc; 
+            iframe.src = 'about:blank';
+            setTimeout(() => {
+                iframe.src = currentSrc;
                 armFailoverWatchdog();
             }, 150);
             if (window.App && App.showToast) {
@@ -690,6 +690,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Stop active movie/stream iframe immediately when leaving or closing watch page
+    const stopWatchPlayerOnExit = () => {
+        if (!iframe) return;
+        const currSrc = iframe.getAttribute('src') || iframe.src || '';
+        if (currSrc && currSrc !== 'about:blank') {
+            iframe.dataset.restoreSrc = currSrc;
+            iframe.setAttribute('src', 'about:blank');
+            iframe.src = 'about:blank';
+        }
+    };
+    window.addEventListener('pagehide', stopWatchPlayerOnExit);
+    window.addEventListener('beforeunload', stopWatchPlayerOnExit);
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted && iframe && iframe.dataset.restoreSrc) {
+            iframe.src = iframe.dataset.restoreSrc;
+            delete iframe.dataset.restoreSrc;
+        }
+    });
 });
 </script>
 

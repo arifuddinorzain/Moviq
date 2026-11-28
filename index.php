@@ -788,6 +788,9 @@ require_once __DIR__ . '/includes/navbar.php';
                                 <span id="partyHudSeatText">View from --</span>
                             </div>
                             <div class="cinema-hud-actions">
+                                <button type="button" class="cinema-hud-seat-btn" id="partyHudSwitchSeatBtn" title="Switch Seat" aria-label="Switch Seat">
+                                    <i class="fa-solid fa-chair"></i>
+                                </button>
                                 <button type="button" class="cinema-hud-lights-btn" id="partyHudLightsBtn" title="Dim Theater Lights" aria-label="Toggle Theater Lights">
                                     <i class="fa-solid fa-lightbulb"></i>
                                 </button>
@@ -810,7 +813,7 @@ require_once __DIR__ . '/includes/navbar.php';
                                 <iframe
                                     id="partyMoviePlayerFrame"
                                     class="cinema-screen-iframe"
-                                    src=""
+                                    src="about:blank"
                                     allowfullscreen="true"
                                     webkitallowfullscreen="true"
                                     mozallowfullscreen="true"

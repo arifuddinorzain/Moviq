@@ -212,10 +212,12 @@ const WatchParty = {
             joinBtn.addEventListener('click', () => this.joinRoomFromForm());
         }
 
-        // Back to setup
+        // Back to setup (Exit Room)
         const backBtn = document.getElementById('partyBackToSetupBtn');
         if (backBtn) {
             backBtn.addEventListener('click', () => {
+                this.exitSeatFullscreen();
+                this.stopCinemaPlayback();
                 this.leaveCurrentSeat();
                 this.stopPolling();
                 this.room = null;
@@ -223,6 +225,32 @@ const WatchParty = {
                 this.pendingSeatId = null;
                 this.setStage('setup');
                 window.history.replaceState(null, '', '#party');
+            });
+        }
+
+        // Stop playback cleanly if leaving/closing the page or navigating away
+        if (!this._exitLifecycleBound) {
+            this._exitLifecycleBound = true;
+            const stopAllOnExit = () => {
+                this.stopCinemaPlayback();
+                this.stopPolling();
+                if (window.Cinema3D) Cinema3D.stopLoop();
+                const liveVideo = document.getElementById('liveTvVideoPlayer');
+                if (liveVideo && !liveVideo.paused) {
+                    try { liveVideo.pause(); } catch (_) {}
+                }
+                const trailerFrame = document.querySelector('#videoContainer iframe');
+                if (trailerFrame) {
+                    trailerFrame.src = 'about:blank';
+                }
+            };
+            window.addEventListener('pagehide', stopAllOnExit);
+            window.addEventListener('beforeunload', stopAllOnExit);
+            window.addEventListener('pageshow', (e) => {
+                if (e.persisted && this.room && this.currentStage === 'cinema' && window.location.hash.startsWith('#party')) {
+                    this.enterCinemaView();
+                    this.startPolling();
+                }
             });
         }
 
@@ -249,8 +277,10 @@ const WatchParty = {
         };
         const switchSeatBtn = document.getElementById('partySwitchSeatBtn');
         const hudBackBtn = document.getElementById('partyHudBackBtn');
+        const hudSwitchSeatBtn = document.getElementById('partyHudSwitchSeatBtn');
         if (switchSeatBtn) switchSeatBtn.addEventListener('click', goBackToSeats);
         if (hudBackBtn) hudBackBtn.addEventListener('click', goBackToSeats);
+        if (hudSwitchSeatBtn) hudSwitchSeatBtn.addEventListener('click', goBackToSeats);
 
         // Fullscreen Seat Angle Toggle
         const hudFullscreenBtn = document.getElementById('partyHudFullscreenBtn');
@@ -440,11 +470,28 @@ const WatchParty = {
 
         if (this.room && this.currentStage !== 'setup') {
             this.startPolling();
+            if (this.currentStage === 'cinema') {
+                await this.enterCinemaView();
+            }
             return;
         }
 
         this.setStage('setup');
         await this.loadDefaultPickerMovies();
+    },
+
+    stopCinemaPlayback() {
+        this.sendYouTubeCommand('stopVideo');
+        this.sendYouTubeCommand('pauseVideo');
+        const frame = document.getElementById('partyMoviePlayerFrame');
+        if (frame) {
+            const currSrc = frame.getAttribute('src') || '';
+            if (currSrc && currSrc !== 'about:blank') {
+                frame.setAttribute('src', 'about:blank');
+                frame.src = 'about:blank';
+            }
+        }
+        this.activePlayerSignature = '';
     },
 
     /**
@@ -454,11 +501,7 @@ const WatchParty = {
         this.exitSeatFullscreen();
         this.stopPolling();
         if (window.Cinema3D) Cinema3D.stopLoop();
-        const frame = document.getElementById('partyMoviePlayerFrame');
-        if (frame && frame.src) {
-            frame.src = '';
-            this.activePlayerSignature = '';
-        }
+        this.stopCinemaPlayback();
     },
 
     isSeatFullscreenActive() {
@@ -546,11 +589,7 @@ const WatchParty = {
 
         if (stage !== 'cinema') {
             if (window.Cinema3D) Cinema3D.stopLoop();
-            const frame = document.getElementById('partyMoviePlayerFrame');
-            if (frame && frame.src) {
-                frame.src = '';
-                this.activePlayerSignature = '';
-            }
+            this.stopCinemaPlayback();
         }
     },
 

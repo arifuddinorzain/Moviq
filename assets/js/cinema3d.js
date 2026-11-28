@@ -37,7 +37,9 @@ const Cinema3D = {
     screenLight: null,
     screenBounceLight: null,
     screenCeilingLight: null,
+    seatAmbientLight: null,
     wallLights: [],
+    seatLights: [],
     sconceMeshes: [],
     friendMeshesGroup: null,
     lightsOff: false,
@@ -165,9 +167,16 @@ const Cinema3D = {
         screenCutout.position.set(0, 4.68, -13.5);
         this.scene.add(screenCutout);
 
+        this.wallLights = [];
+        this.seatLights = [];
+        this.sconceMeshes = [];
+
         this.buildTheaterArchitecture(isCompact);
         this.buildTheaterSeats(isCompact);
         this.buildLighting(isCompact);
+        if (this.lightsOff) {
+            this.setLightsOff(true);
+        }
 
         this.friendMeshesGroup = new THREE.Group();
         this.scene.add(this.friendMeshesGroup);
@@ -513,8 +522,38 @@ const Cinema3D = {
     buildLighting(isCompact) {
         const THREE = window.THREE;
 
-        const ambient = new THREE.AmbientLight(0x16141a, isCompact ? 0.32 : 0.26);
+        const ambient = new THREE.AmbientLight(0x16141a, isCompact ? 0.34 : 0.28);
         this.scene.add(ambient);
+
+        // Warm overhead house fill over the seating area (toggled via Lights button)
+        this.seatAmbientLight = new THREE.HemisphereLight(0xffe8c2, 0x18131c, 0.72);
+        this.scene.add(this.seatAmbientLight);
+
+        const houseFixtureMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+        const houseTrimMat = new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.45, metalness: 0.55 });
+        const seatHouseCoords = isCompact
+            ? [{ x: 0, z: 0.4, intensity: 0.92 }]
+            : [
+                { x: -2.4, z: -2.0, intensity: 0.78 },
+                { x: 2.4, z: -2.0, intensity: 0.78 },
+                { x: 0, z: 3.4, intensity: 0.88 }
+            ];
+
+        seatHouseCoords.forEach(pos => {
+            const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 12), houseTrimMat);
+            trim.position.set(pos.x, 8.92, pos.z);
+            this.scene.add(trim);
+
+            const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 12), houseFixtureMat);
+            bulb.position.set(pos.x, 8.88, pos.z);
+            this.scene.add(bulb);
+            this.sconceMeshes.push(bulb);
+
+            const downLight = new THREE.PointLight(0xffdca8, pos.intensity, 18, 1.45);
+            downLight.position.set(pos.x, 6.2, pos.z);
+            this.scene.add(downLight);
+            this.seatLights.push({ light: downLight, onIntensity: pos.intensity });
+        });
 
         this.screenLight = new THREE.SpotLight(0xdbeafe, 1.15, 32, Math.PI * 0.56, 0.85, 1.45);
         this.screenLight.position.set(0, 4.6, -12.7);
@@ -567,6 +606,14 @@ const Cinema3D = {
 
     setLightsOff(isOff) {
         this.lightsOff = !!isOff;
+        if (this.seatAmbientLight) {
+            this.seatAmbientLight.intensity = isOff ? 0.06 : 0.72;
+        }
+        this.seatLights.forEach(item => {
+            if (item && item.light) {
+                item.light.intensity = isOff ? 0 : item.onIntensity;
+            }
+        });
         this.wallLights.forEach(l => {
             l.intensity = isOff ? 0.02 : 0.24;
         });
