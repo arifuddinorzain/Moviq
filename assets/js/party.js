@@ -22,8 +22,6 @@ const WatchParty = {
     activePlayerSignature: '',
     pickerMoviesCache: [],
     hostCurrentTime: 0,
-    isEditingTime: false,
-    hasPendingTimeEdit: false,
     lastPlaybackSeq: 0,
     lastPlaybackHeartbeatAt: 0,
     playbackDebounceTimer: null,
@@ -355,84 +353,22 @@ const WatchParty = {
             });
         });
 
-        // Host Play / Pause Control (auto-syncs creator + all joiners to edited timestamp on Play for All)
+        // Host Play / Pause Control (auto-syncs all joiners to creator's current timestamp on Play)
         const hostPlayPauseBtn = document.getElementById('partyHostPlayPauseBtn');
         if (hostPlayPauseBtn) {
             hostPlayPauseBtn.addEventListener('click', () => {
                 if (!this.room || !this.isHost()) return;
                 const currStatus = (this.room.playback && this.room.playback.status) || 'playing';
                 const nextStatus = currStatus === 'paused' ? 'playing' : 'paused';
-                const timeInput = document.getElementById('partyHostTimeBadge');
-
-                if (this.hasPendingTimeEdit && parsed !== null) {
-                    this.hasPendingTimeEdit = false;
-                    this.isEditingTime = false;
-                    this.hostSeekTo(parsed);
-                    return;
-                }
-
-                if (nextStatus === 'playing') {
-                    // Sync creator + all joiners cleanly to current timestamp on Play for All
-                    const resumeSec = parsed !== null ? parsed : Math.floor(this.hostCurrentTime || 0);
-                    this.hasPendingTimeEdit = false;
-                    this.isEditingTime = false;
-                    this.hostSeekTo(resumeSec);
-                    return;
-                }
-
-                this.sendHostPlayback('paused', this.hostCurrentTime, true, false, true);
+                this.sendHostPlayback(nextStatus, this.hostCurrentTime, true, false, true);
             });
         }
 
-        // Editable Host Time Badge (e.g. click 02:28 -> type 15:30 -> press Enter or Play for All)
-        const hostTimeInput = document.getElementById('partyHostTimeBadge');
-        if (hostTimeInput) {
-            hostTimeInput.addEventListener('focus', () => {
-                if (!this.isHost()) return;
-                this.isEditingTime = true;
-                hostTimeInput.select();
-            });
-            hostTimeInput.addEventListener('input', () => {
-                this.hasPendingTimeEdit = true;
-                const parsed = this.parseTimeInput(hostTimeInput.value);
-                if (hostPlayPauseBtn && parsed !== null) {
-                    hostPlayPauseBtn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Play All at ${this.formatClock(parsed)}</span>`;
-                }
-            });
-            hostTimeInput.addEventListener('blur', () => {
-                this.isEditingTime = false;
-                const parsed = this.parseTimeInput(hostTimeInput.value);
-                if (parsed !== null) {
-                    this.hostCurrentTime = parsed;
-                    hostTimeInput.value = this.formatClock(parsed);
-                } else {
-                    this.hasPendingTimeEdit = false;
-                    hostTimeInput.value = this.formatClock(this.hostCurrentTime || 0);
-                }
-            });
-            hostTimeInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (!this.room || !this.isHost()) return;
-                    const sec = this.parseTimeInput(hostTimeInput.value);
-                    if (sec === null) {
-                        if (window.App) App.showToast('Enter time like 02:28 or 15:30 (or seconds).', 'info');
-                        return;
-                    }
-                    this.hasPendingTimeEdit = false;
-                    this.isEditingTime = false;
-                    hostTimeInput.blur();
-                    this.hostSeekTo(sec);
-                }
-            });
-        }
-
-        // Host Seek Controls (-15s, +15s)
+        // Host Seek Controls (-15s, +15s, Jump to MM:SS / HH:MM:SS)
         const hostRewindBtn = document.getElementById('partyHostRewindBtn');
         if (hostRewindBtn) {
             hostRewindBtn.addEventListener('click', () => {
                 if (!this.room || !this.isHost()) return;
-                this.hasPendingTimeEdit = false;
                 const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) - 15));
                 this.hostSeekTo(target);
             });
@@ -442,9 +378,25 @@ const WatchParty = {
         if (hostForwardBtn) {
             hostForwardBtn.addEventListener('click', () => {
                 if (!this.room || !this.isHost()) return;
-                this.hasPendingTimeEdit = false;
                 const target = Math.max(0, Math.floor((this.hostCurrentTime || 0) + 15));
                 this.hostSeekTo(target);
+            });
+        }
+
+        const hostSeekForm = document.getElementById('partyHostSeekForm');
+        if (hostSeekForm) {
+            hostSeekForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!this.room || !this.isHost()) return;
+                const input = document.getElementById('partyHostSeekInput');
+                if (!input) return;
+                const sec = this.parseTimeInput(input.value);
+                if (sec === null) {
+                    if (window.App) App.showToast('Enter time like 15:30 or 1:05:00 (or seconds).', 'info');
+                    return;
+                }
+                input.value = '';
+                this.hostSeekTo(sec);
             });
         }
 
@@ -1236,10 +1188,9 @@ const WatchParty = {
         if (!this.room || !this.isHost()) return;
         const sec = Math.max(0, Math.floor(Number(targetSec) || 0));
         this.hostCurrentTime = sec;
-        this.hasPendingTimeEdit = false;
 
         const badge = document.getElementById('partyHostTimeBadge');
-        if (badge && !this.isEditingTime) badge.value = this.formatClock(sec);
+        if (badge) badge.textContent = this.formatClock(sec);
 
         const srv = this.room.server || 'vidlink';
         if (srv === 'trailer') {
@@ -1250,7 +1201,7 @@ const WatchParty = {
         }
 
         await this.sendHostPlayback('playing', sec, true, true, false);
-        if (window.App) App.showToast(`Playing & synced everyone (including you) at ${this.formatClock(sec)}.`, 'success');
+        if (window.App) App.showToast(`Jumped to ${this.formatClock(sec)} for everyone.`, 'success');
     },
 
     formatClock(sec) {
@@ -1301,11 +1252,9 @@ const WatchParty = {
             }
 
             if (typeof timeVal === 'number' && !isNaN(timeVal) && timeVal >= 0) {
-                if (!this.isEditingTime && !this.hasPendingTimeEdit) {
-                    this.hostCurrentTime = timeVal;
-                    const badge = document.getElementById('partyHostTimeBadge');
-                    if (badge) badge.value = this.formatClock(timeVal);
-                }
+                this.hostCurrentTime = timeVal;
+                const badge = document.getElementById('partyHostTimeBadge');
+                if (badge) badge.textContent = this.formatClock(timeVal);
             }
 
             if (!this.isHost()) return;
@@ -1396,8 +1345,8 @@ const WatchParty = {
                     hostBtn.innerHTML = '<i class="fa-solid fa-pause"></i> <span>Pause for All</span>';
                 }
             }
-            if (hostTimeBadge && !this.isEditingTime && !this.hasPendingTimeEdit) {
-                hostTimeBadge.value = this.formatClock(this.hostCurrentTime || pb.currentTime || 0);
+            if (hostTimeBadge) {
+                hostTimeBadge.textContent = this.formatClock(this.hostCurrentTime || pb.currentTime || 0);
             }
             if (forceResync) {
                 this.updateCinemaPlayer(false, pb.currentTime || 0);

@@ -765,7 +765,11 @@ require_once __DIR__ . '/includes/navbar.php';
                             <button type="button" class="btn btn-secondary btn-sm" id="partyHostForwardBtn" title="Forward 15 seconds">
                                 <i class="fa-solid fa-forward-step"></i> <span>+15s</span>
                             </button>
-                            <input type="text" id="partyHostTimeBadge" class="party-time-badge party-time-editable" value="00:00" title="Edit time (e.g. 02:28 or 15:30) then press Enter or Play for All" maxlength="10" autocomplete="off">
+                            <form class="host-seek-form" id="partyHostSeekForm" title="Jump to time (e.g. 15:30 or 1:05:00)">
+                                <input type="text" id="partyHostSeekInput" class="host-seek-input" placeholder="MM:SS" maxlength="10" autocomplete="off">
+                                <button type="submit" class="btn btn-secondary btn-sm" title="Jump to timestamp">Go</button>
+                            </form>
+                            <span class="party-time-badge" id="partyHostTimeBadge">00:00</span>
                         </div>
                         <!-- Guest Status -->
                         <div class="guest-playback-tools" id="partyGuestPlaybackTools" style="display: none;">

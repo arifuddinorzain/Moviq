@@ -9627,25 +9627,6 @@ body.vip-active .card-play-btn i {
     border: 1px solid rgba(0, 242, 254, 0.28);
 }
 
-.party-time-editable {
-    width: 74px;
-    text-align: center;
-    outline: none;
-    cursor: text;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.party-time-editable:hover {
-    border-color: rgba(0, 242, 254, 0.65);
-}
-
-.party-time-editable:focus {
-    background: rgba(0, 242, 254, 0.2);
-    border-color: #00f2fe;
-    box-shadow: 0 0 12px rgba(0, 242, 254, 0.35);
-    color: #fff;
-}
-
 .guest-sync-pill {
     display: inline-flex;
     align-items: center;
