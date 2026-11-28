@@ -42,10 +42,10 @@ const WatchParty = {
             return this.userId;
         }
         try {
-            let uid = localStorage.getItem('moviq_party_uid');
+            let uid = sessionStorage.getItem('moviq_party_uid');
             if (!uid || !uid.trim()) {
                 uid = 'u_' + Math.random().toString(36).substring(2, 10);
-                localStorage.setItem('moviq_party_uid', uid);
+                sessionStorage.setItem('moviq_party_uid', uid);
             }
             this.userId = uid;
         } catch (e) {
@@ -60,10 +60,10 @@ const WatchParty = {
         this._ownedRooms = this._ownedRooms || new Set();
         this._ownedRooms.add(clean);
         try {
-            const existing = JSON.parse(localStorage.getItem('moviq_party_owned_rooms') || '[]');
+            const existing = JSON.parse(sessionStorage.getItem('moviq_party_owned_rooms') || '[]');
             const set = new Set(Array.isArray(existing) ? existing : []);
             set.add(clean);
-            localStorage.setItem('moviq_party_owned_rooms', JSON.stringify(Array.from(set).slice(-30)));
+            sessionStorage.setItem('moviq_party_owned_rooms', JSON.stringify(Array.from(set).slice(-30)));
         } catch (e) {}
     },
 
@@ -72,7 +72,7 @@ const WatchParty = {
         const clean = String(code).toUpperCase().trim();
         if (this._ownedRooms && this._ownedRooms.has(clean)) return true;
         try {
-            const existing = JSON.parse(localStorage.getItem('moviq_party_owned_rooms') || '[]');
+            const existing = JSON.parse(sessionStorage.getItem('moviq_party_owned_rooms') || '[]');
             return Array.isArray(existing) && existing.includes(clean);
         } catch (e) {
             return false;
@@ -338,7 +338,7 @@ const WatchParty = {
             });
         });
 
-        // Host Play / Pause & Sync Controls
+        // Host Play / Pause Control (auto-syncs all joiners to creator's current timestamp on Play)
         const hostPlayPauseBtn = document.getElementById('partyHostPlayPauseBtn');
         if (hostPlayPauseBtn) {
             hostPlayPauseBtn.addEventListener('click', () => {
@@ -346,14 +346,6 @@ const WatchParty = {
                 const currStatus = (this.room.playback && this.room.playback.status) || 'playing';
                 const nextStatus = currStatus === 'paused' ? 'playing' : 'paused';
                 this.sendHostPlayback(nextStatus, this.hostCurrentTime, true, false, true);
-            });
-        }
-
-        const hostSyncBtn = document.getElementById('partyHostSyncBtn');
-        if (hostSyncBtn) {
-            hostSyncBtn.addEventListener('click', () => {
-                if (!this.room || !this.isHost()) return;
-                this.sendHostPlayback('playing', this.hostCurrentTime, true, true, true);
             });
         }
 
@@ -588,7 +580,7 @@ const WatchParty = {
 
         if (res.data.hostId) {
             this.userId = res.data.hostId;
-            try { localStorage.setItem('moviq_party_uid', this.userId); } catch (e) {}
+            try { sessionStorage.setItem('moviq_party_uid', this.userId); } catch (e) {}
         }
         this.markRoomAsOwned(res.data.code);
 
@@ -1214,11 +1206,9 @@ const WatchParty = {
             }
         } else if (fromButton && window.App) {
             if (status === 'paused') {
-                App.showToast('Stream paused for all friends (pause your own player too if still playing).', 'info');
-            } else if (manualSync) {
-                App.showToast(`Synced all friends to ${this.formatClock(currentTime)}.`, 'success');
+                App.showToast(`Stream paused for all friends at ${this.formatClock(currentTime)}.`, 'info');
             } else {
-                App.showToast('Resumed movie for all friends.', 'success');
+                App.showToast(`Playing & synced all friends at ${this.formatClock(currentTime)}.`, 'success');
             }
         }
 

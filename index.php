@@ -759,9 +759,6 @@ require_once __DIR__ . '/includes/navbar.php';
                             <button type="button" class="btn btn-gradient btn-sm" id="partyHostPlayPauseBtn">
                                 <i class="fa-solid fa-pause"></i> <span>Pause for All</span>
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="partyHostSyncBtn" title="Sync all friends to your current timestamp">
-                                <i class="fa-solid fa-rotate"></i> <span>Sync All</span>
-                            </button>
                             <span class="party-time-badge" id="partyHostTimeBadge">00:00</span>
                         </div>
                         <!-- Guest Status -->
